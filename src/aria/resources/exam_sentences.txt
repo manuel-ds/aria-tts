@@ -1,0 +1,46 @@
+## Modern sentences for the exam. One per line; "# category" starts a group.
+## Deliberately far from the 19th-century novels of the first training data.
+
+# numbers and dates
+Il 15 marzo 2026 ho speso 34,50 euro al supermercato.
+La riunione è alle 15:30 al 3° piano.
+Siamo in 1.250 persone, il 20% in più dell'anno scorso.
+Il volo AZ 610 parte alle 7:45 dal terminal 1.
+
+# acronyms and abbreviations
+La RAI ha trasmesso un servizio sull'ONU e sulla NATO.
+Il dott. Rossi lavora all'INPS da dieci anni.
+Ho pagato l'IVA con il PIN del bancomat.
+
+# English words
+Nel weekend ho aggiornato il computer e il mouse.
+Mandami una e-mail con il link del meeting.
+Ho scaricato l'app sullo smartphone, ma il Wi-Fi non funziona.
+Il manager ha fatto un report sul marketing.
+
+# questions and exclamations
+Ci vediamo domani sera?
+Hai già mangiato?
+Davvero? Non ci posso credere!
+Che bella giornata!
+Dove hai messo le chiavi della macchina?
+
+# tricky stress
+Getta l'ancora, poi aspetta ancora un po'.
+Ho comprato una pesca e poi sono andato a pesca.
+I principi del regno discutevano dei loro principi.
+Capito? Sì, ho capito: poi capitò di nuovo.
+
+# long sentences
+Quando il treno finalmente arrivò in stazione, dopo quasi due ore di ritardo, i passeggeri scesero lentamente, stanchi ma sollevati, e si diressero verso l'uscita.
+Se domani non piove, andiamo al mare con i bambini, portiamo il pranzo al sacco e torniamo prima che faccia buio.
+
+# lists
+Servono farina, uova, zucchero, burro e un pizzico di sale.
+Lunedì, martedì e mercoledì sono chiuso; giovedì e venerdì sono aperto.
+
+# everyday
+Buongiorno, vorrei prenotare un tavolo per due persone stasera.
+Il negozio apre alle nove e chiude alle diciannove.
+Scusi, sa dirmi dov'è la fermata dell'autobus?
+Grazie mille, sei stato gentilissimo.

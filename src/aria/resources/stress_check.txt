@@ -1,0 +1,160 @@
+# Exam list for stress: words whose right stress we know.
+#
+# It MEASURES how well the rules work, with the command:
+#     uv run python -m aria.stress --verify
+#
+# Words are written with the accent on the stressed vowel. No accent = unstressed monosyllable.
+# The list only has words that Italian writes WITHOUT an accent
+# (no "città" or "perché": their accent is already written and there is nothing to guess).
+#
+# The list is deliberately hard: it has many problem cases.
+# In real text, penultimate-stressed words are the vast majority.
+#
+# DON'T copy these words into the dictionary: it would be like studying the exam's answers.
+
+# --- penultimate-stressed: the "penultimate syllable" rule should get these ------------------
+càsa
+lìbro
+amóre
+fióre
+giornàta
+persóna
+lavóro
+famìglia
+bambìno
+finèstra
+ragàzzo
+domàni
+stràda
+cucìna
+ospedàle
+mangiàre
+parlàvo
+avére
+vedére
+dormìre
+lentaménte
+azióne
+televisióne
+itàlia
+venèzia
+stòria
+giòco
+sèdia
+àcqua
+lìngua
+guèrra
+uòmo
+buòno
+fiùme
+aiùto
+giòia
+ciào
+febbràio
+idèa
+paése
+poèta
+teàtro
+maèstro
+euròpa
+èuro
+àuto
+pàusa
+càusa
+notìzia
+gràzie
+luìgi
+piòggia
+spiàggia
+viàggio
+fìglio
+bàgno
+scuòla
+chiàve
+ghiàccio
+giàllo
+
+# --- antepenult-stressed, with an ending that gives them away --------------------------------
+bellìssimo
+possìbile
+piacévole
+psicòlogo
+ventèsimo
+immàgine
+orìgine
+mùsica
+pùbblico
+polìtica
+fàbbrica
+simpàtico
+fìsica
+àfrica
+amèrica
+avévano
+andàvano
+ùnico
+mèdico
+
+# --- antepenult-stressed, with no recognizable ending -----------------------------------------
+lùcciola
+pèttine
+pólvere
+zùcchero
+fégato
+ràpido
+spìrito
+lèttera
+nùvola
+scàtola
+dódici
+trédici
+sìllaba
+tràppola
+càrcere
+
+# --- monosyllables -----------------------------------------------------------------------------
+il
+di
+che
+gli
+con
+la
+per
+tré
+quì
+mài
+pòi
+hò
+
+# --- hiatus and -ìa endings -------------------------------------------------------------------
+mìo
+tùo
+sùo
+zìo
+vìa
+dùe
+ìo
+lùi
+psicologìa
+fotografìa
+democrazìa
+filosofìa
+sinfonìa
+geometrìa
+armonìa
+economìa
+ironìa
+melodìa
+garanzìa
+baùle
+
+# --- verbs: third person plural ----------------------------------------------------------------
+càntano
+bàllano
+giòcano
+méttono
+lèggono
+scrìvono
+dòrmono
+pàrtono
+sèntono

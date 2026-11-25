@@ -1,0 +1,33 @@
+# Sentences to hear Aria on the fly: python -m aria.speak --demo
+# One sentence per line. Everyday sentences: questions, exclamations, messages, bits of stories.
+# Few numbers on purpose: they are the weakest part, and are tested separately.
+Ciao, piacere di conoscerti! Allora, da dove cominciamo?
+Scusa, mi passi il sale? Grazie mille.
+Domani pioverà tutto il giorno, quindi non dimenticare l'ombrello.
+Ma davvero? Non ci posso credere!
+Guardatelo bene, e poi dammi una risposta sincera.
+Ho lasciato le chiavi sul tavolo della cucina, vicino alla frutta.
+Ti va di prendere un caffè dopo il lavoro?
+C'era una volta un piccolo paese in cima alla collina, dove il vento non smetteva mai di soffiare.
+Attenzione: il treno per Firenze partirà dal binario sette.
+Non preoccuparti, succede a tutti di sbagliare.
+Mi ricordi di comprare il pane, il latte e un po' di formaggio?
+Che bella giornata! Andiamo a fare una passeggiata al parco.
+Se hai bisogno di qualcosa, chiamami pure, anche tardi.
+Il gatto si è addormentato sul divano, proprio sopra il mio maglione.
+Scusi, sa dirmi dov'è la fermata dell'autobus?
+Questa volta ce la facciamo, ne sono sicura.
+Aprile è il mese in cui gli alberi tornano verdi.
+Hai visto che tramonto? Sembra un quadro.
+Mettiti comodo, la storia è lunga e comincia in una notte di tempesta.
+Purtroppo il negozio è chiuso, riapre domani mattina.
+Dimmi la verità: ti è piaciuto il film o no?
+In fondo alla strada c'è una piccola libreria, piena di libri vecchi e di storie dimenticate.
+Va bene, ci vediamo stasera davanti al cinema.
+Non trovo più il telefono! L'hai visto da qualche parte?
+Prendi la seconda strada a destra, poi sempre dritto fino alla piazza.
+Grazie per la pazienza, sei stato davvero gentile.
+La nonna preparava sempre la torta di mele la domenica mattina.
+Che ore sono? Credo di essere in ritardo.
+Raccontami come è andata, sono curiosa.
+Il mare oggi è calmo, e l'acqua è così limpida che si vedono i pesci.

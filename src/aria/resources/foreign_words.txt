@@ -1,0 +1,109 @@
+# Foreign words: how an Italian pronounces them, written with Italian spelling.
+#
+# One word per line:   foreign word = how it is read
+# On the right, write the accent on the stressed vowel (è ò = open, é ó = closed): the
+# phonemizer's rules do the rest. Reminders for writing English sounds:
+#   - "w", and "u" before a vowel, become the semivowel of "uomo":   weekend = uìkend
+#   - the sound of "jeans" and "budget" is written gi, ge:           jeans = gìns
+#   - the sound of "show" and "shopping" is written sci, sce:        shopping = sciòpping
+#   - the sound of "chat" is written ci, ce:                         chat = ciàt
+# The substitution happens at the start of normalization, ignoring case, on whole words
+# only ("e-mail" yes, "remail" no).
+#
+# DON'T add words that are also Italian: "file" (rows of chairs), "star" (as in "star bene"),
+# "set", "pile"... they would be replaced even when they are Italian.
+# No words ending in the English "ch" sound (sandwich, coach): Italian spelling can't write
+# it at the end of a word.
+
+# --- technology and the internet --------------------------------------------------------
+computer = compiùter
+mouse = màus
+e-mail = imèil
+email = imèil
+mail = mèil
+link = lìnk
+online = onlàin
+offline = offlàin
+software = sòftuer
+hardware = àrduer
+password = pàssuord
+download = daunlòd
+upload = aplòd
+smartphone = smàrtfon
+tablet = tàblet
+laptop = lèptop
+notebook = nòtbuk
+browser = bràuser
+server = sèrver
+cloud = clàud
+streaming = strìming
+podcast = pòdcast
+wi-fi = uaifài
+wifi = uaifài
+bluetooth = blutùt
+wireless = uàirles
+chat = ciàt
+social = sòscial
+selfie = sèlfi
+like = làik
+follower = fòllouer
+influencer = ìnfluenser
+tweet = tuìt
+whatsapp = uozzàp
+google = gùgol
+facebook = fèisbuk
+instagram = ìnstagram
+youtube = iutùb
+netflix = nètflix
+amazon = àmazon
+
+# --- work -------------------------------------------------------------------------------
+meeting = mìting
+manager = mènager
+marketing = màrketing
+report = rìport
+business = bìsnes
+budget = bàget
+leader = lìder
+team = tìm
+design = disàin
+designer = disàiner
+smart working = smàrt uòrking
+call center = còl sènter
+know-how = nòu-àu
+feedback = fìdbek
+deadline = dèdlain
+startup = startàp
+
+# --- leisure, sport, clothing -----------------------------------------------------------
+weekend = uikènd
+shopping = sciòpping
+jeans = gìns
+t-shirt = tiscèrt
+sneakers = snìkers
+look = lùk
+hobby = òbbi
+okay = okèi
+ok = okèi
+baby = bèibi
+show = sciò
+fitness = fìtnes
+jogging = giògghing
+basket = bàsket
+volley = vòlli
+goal = gòl
+corner = còrner
+relax = rilàx
+check-in = cèchin
+check-out = cecàut
+hotel = otèl
+camping = càmping
+parking = pàrking
+pub = pàb
+drink = drìnk
+cocktail = còcteil
+snack = snèk
+toast = tòst
+hamburger = àmburgher
+ketchup = kètciap
+fast food = fàst fùd

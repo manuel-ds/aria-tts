@@ -1,0 +1,46 @@
+# Common imperatives (2nd person singular) that pronouns attach to: "chiàma" + "mi" = "chiàmami".
+#
+# With pronouns attached at the end the stress stays where it is in the verb alone, but only
+# for the imperatives in this list: a general rule would get words like "amici" wrong
+# (not "àmi-ci"), or "fermati" (which can also be the participle "fermàti").
+# One word per line, with the accent written (è ò = open, é ó = closed).
+
+abbràccia
+accompàgna
+aiùta
+àpri
+ascólta
+aspètta
+avvìsa
+bàcia
+cérca
+chiàma
+chièdi
+chiùdi
+cómpra
+crédi
+dimèntica
+guàrda
+làscia
+lèggi
+mànda
+métti
+móstra
+pàrla
+pàssa
+perdóna
+pòrta
+prèndi
+pròva
+raccónta
+ricòrda
+ringràzia
+rispóndi
+salùta
+scrìvi
+scùsa
+spedìsci
+spièga
+telèfona
+tièni
+tròva

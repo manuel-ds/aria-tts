@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# data and audio: large, not part of the repository (the README audio is .m4a)
+data/
+*.wav
+*.flac
+
+# teaching material and development notes: kept locally, not published
+lezioni/
+docs/panoramica.md
+docs/piano-v2.md
+docs/piano-v3.md
+docs/storia/
