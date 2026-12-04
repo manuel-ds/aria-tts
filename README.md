@@ -1,6 +1,6 @@
 # Aria
 
-**A tiny Italian voice, built from scratch, explained step by step.** Aria reads written Italian aloud in a female voice, neutral or with emotion (joy, anger, sadness, fear). The whole model has 6.1 million parameters (25 MB; 7 MB compressed for the browser) and, on a single CPU thread, speaks about 50 times faster than real time. There is no neural vocoder and no borrowed model inside: the text rules, the network, the synthesizer and the dataset tools are all written in this repository.
+**A tiny Italian voice, built from scratch, explained step by step.** Aria reads written Italian aloud in a female voice, neutral or with emotion (joy, anger, sadness, fear). The whole model has 6.1 million parameters (25 MB; 7 MB compressed for the browser) and, on a single CPU thread, speaks about 80 times faster than real time on a laptop (Apple M1). There is no neural vocoder and no borrowed model inside: the text rules, the network, the synthesizer and the dataset tools are all written in this repository.
 
 ▶️ [**Try it in your browser**](https://huggingface.co/spaces/manueldona/aria-tts) · 📦 [The model on Hugging Face](https://huggingface.co/manueldona/aria-tts)
 
@@ -151,6 +151,21 @@ Emotion recognized on new clips: 18% at the start, 81% after 1,500 steps, 83% at
 How it sounds in the end: on sentences it never trained on, Whisper misreads 1.1% of the letters, and the 80 KB word reader picks the intended emotion 92% of the time. Every important choice (the voice, the emotions, the versions) was made with blind listening tests.
 
 **Limitations.** One female voice, Italian only. Next to the original voice, the synthesizer leaves a slight hiss and, at times, a metallic tone. A slight foreign accent can surface in some emotional readings. Stress and open/closed vowels come from rules and dictionaries, so rare words can be wrong; they are fixed by editing a text file.
+
+## How it compares
+
+We ran Aria through the official pipeline of the [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard), on its three Italian test sets. A speech recognizer (Qwen3-ASR 1.7B) listens to every sentence and counts the words it hears wrong: the **WER**, word error rate. **RTFx** says how many seconds of speech come out per second of work.
+
+| Italian test set | Sentences | WER | RTFx |
+|---|---|---|---|
+| MiniMax | 100 | 0.92% | 21.4 |
+| ZTTS2-Eval Mini, clean | 67 | 1.90% | 18.9 |
+| CV3-Eval, zero-shot | 500 | 2.45% | 23.9 |
+| **Average** | **667** | **1.76%** | **22.6** |
+
+Aria read with `emotion="auto"`, its default, on one thread of the server's CPU, and refused no sentence. Read all neutral, the average is the same: 1.75%.
+
+Today (4 December 2026) the leaderboard's Italian table lists 20 models. With 1.76% Aria would come 5th, between ZONOS3-Mini (1.67%) and Qwen3-TTS 1.7B (1.83%), a model about 280 times bigger. The smallest model in the table, Kokoro-82M, is 13 times bigger than Aria and scores 1.57%. Two caveats: these are our own runs, and Aria is not listed on the leaderboard yet; and most models there are timed on a large GPU, while Aria's speed is one CPU core.
 
 ## Use it
 
