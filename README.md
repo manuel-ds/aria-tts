@@ -2,7 +2,7 @@
 
 **A tiny Italian voice, built from scratch, explained step by step.** Aria reads written Italian aloud in a female voice, neutral or with emotion (joy, anger, sadness, fear). The whole model has 6.1 million parameters (25 MB; 7 MB compressed for the browser) and, on a single CPU thread, speaks about 50 times faster than real time. There is no neural vocoder and no borrowed model inside: the text rules, the network, the synthesizer and the dataset tools are all written in this repository.
 
-🔊 [**Listen to the samples**](https://manueldona-aria-tts.static.hf.space/samples.html) · ▶️ [**Try it in your browser**](https://huggingface.co/spaces/manueldona/aria-tts) · 📦 [The model on Hugging Face](https://huggingface.co/manueldona/aria-tts)
+▶️ [**Try it in your browser**](https://huggingface.co/spaces/manueldona/aria-tts) · 📦 [The model on Hugging Face](https://huggingface.co/manueldona/aria-tts)
 
 This README is meant to be read like a short lesson: first we follow one sentence on its way from text to sound, then we see how Aria learned, what we measured, and how to rebuild everything yourself. The starting idea comes from [tiny-voca](https://github.com/n4ze3m/tiny-voca), an English project with the same goals; the Italian part is new.
 
@@ -78,7 +78,7 @@ The last step is fixed math, with no learned parameters. A **comb of harmonics**
 
 ### 7. Emotion: reading the mood of the words
 
-Before speaking, an **80 KB word reader** looks at each sentence, word by word and also in pieces of words ("inaccettabil…", "…issima"), so it can guess even words it has never seen, and gives four numbers: joy, anger, sadness, fear. For our sentence it says neutral, 99%. Those four numbers gently steer the whole network through **FiLM layers**, which are exactly neutral when the numbers are zero. Joy raises the pitch, sadness lowers it and slows down, anger gets louder.
+Before speaking, an **80 KB word reader** looks at each sentence, word by word and also in pieces of words ("inaccettabil…", "…issima"), so it can guess even words it has never seen, and gives four numbers: joy, anger, sadness, fear. For our sentence it says neutral, 99%. Those four numbers gently steer the whole network through **FiLM layers**, which are exactly neutral when the numbers are zero. Joy raises the pitch, sadness lowers it and slows down, anger gets louder. The network also has a small emotion head of its own, trained with the emotional clips; for the automatic choice we use the separate reader instead, because it learns from text alone (many more sentences than there are emotional recordings) and does better on everyday language.
 
 ```bash
 uv run python -m aria.emotion_text "Hai sentito anche tu quel rumore in cantina?"    # fear 0.87
@@ -226,7 +226,7 @@ To run the tests: `uv run pytest`.
 | `src/aria/speak.py`, `exam.py`, `web.py` | speaking; comparing models; the export for the browser |
 | `src/aria/legacy.py` | reads files saved by the first, Italian-named versions |
 | `data/synthetic/`, `data/emotion_teacher/` | the sentence lists the recipes start from |
-| `demo/` | the browser demo and its audio samples |
+| `demo/` | the browser demo |
 | `scripts/` | the GPU-pod recipes, the voice-7 pilot, the reader's teacher |
 | `tests/` | the automated tests |
 

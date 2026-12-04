@@ -2,6 +2,7 @@
 <html lang="it" data-theme="light">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c1b19'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='21' fill='%23f6f4ef' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aria · una minuscola voce italiana nel browser</title>
 <meta name="description" content="Aria: una voce sintetica italiana da 6,1M parametri costruita da zero. Provala e scopri come funziona passo dopo passo nel tuo browser.">
@@ -658,45 +659,167 @@
   @media (prefers-reduced-motion: reduce) {
     .read-l1, .read-l2, .read-l3, .chip, .read-tag { transition: none; }
   }
+
+  /* =====================================================================================
+     Editorial theme (Dec 2026): paper and ink, one accent, flat controls. No blurred colour
+     blobs, glass, glows or gradient buttons: they looked generic and cost GPU time (lag in
+     the Hugging Face frame). Placed last, so it overrides the rules above.
+     ===================================================================================== */
+  :root, :root[data-theme="light"] {
+    --bg: #f6f4ef; --surface: #fffdf9; --surface-strong: #ffffff; --surface-inset: #efece5;
+    --ink: #1c1b19; --ink-2: #4a4740; --ink-3: #78746b;
+    --line: rgba(28, 27, 25, 0.12); --line-strong: rgba(28, 27, 25, 0.30);
+    --accent: #1d3a5f; --accent-bright: #1d3a5f; --accent-soft: rgba(29, 58, 95, 0.07); --accent-ink: #ffffff;
+    --accent-grad: #1d3a5f; --indigo: #1d3a5f; --indigo-soft: rgba(29, 58, 95, 0.07); --cyan: #4a4740; --cyan-soft: transparent;
+    --focus: rgba(29, 58, 95, 0.22); --shadow-card: none; --shadow-btn: none; --radius: 12px;
+  }
+  :root[data-theme="dark"] {
+    --bg: #151514; --surface: #1c1c1a; --surface-strong: #22221f; --surface-inset: #262623;
+    --ink: #ecebe6; --ink-2: #bdbab1; --ink-3: #8d897f;
+    --line: rgba(236, 235, 230, 0.12); --line-strong: rgba(236, 235, 230, 0.30);
+    --accent: #9dbbe0; --accent-bright: #9dbbe0; --accent-soft: rgba(157, 187, 224, 0.10); --accent-ink: #151514;
+    --accent-grad: #9dbbe0; --indigo: #9dbbe0; --indigo-soft: rgba(157, 187, 224, 0.10); --cyan: #bdbab1; --cyan-soft: transparent;
+    --focus: rgba(157, 187, 224, 0.28); --shadow-card: none; --shadow-btn: none;
+  }
+  .atmosphere, .hero::after { display: none; }
+  *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .reveal { filter: none; transform: translateY(16px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* cards: flat paper with a hairline */
+  .card, .stage, .ch-fact, .stat, .composer, .step { background: var(--surface); box-shadow: none; border: 1px solid var(--line); border-radius: var(--radius); }
+  .composer:focus-within { border-color: var(--ink-3); box-shadow: none; }
+  textarea:focus { box-shadow: none; border-color: var(--ink-3); }
+
+  /* controls: small rectangles with a hairline; pressed = ink on paper, reversed */
+  .moods button, .mini-btn, .shuffle-btn, .examples button, .emo-pills button, .dl-link, .share-btn, .lang-btn,
+  .theme-btn, .icon-btn, .primary {
+    border-radius: 8px; box-shadow: none; background: transparent; border: 1px solid var(--line-strong);
+    color: var(--ink-2); transform: none; transition: background-color .15s, color .15s, border-color .15s;
+  }
+  .moods button:hover, .mini-btn:hover:not(:disabled), .shuffle-btn:hover, .examples button:hover, .emo-pills button:hover,
+  .dl-link:hover, .share-btn:hover, .lang-btn:hover, .theme-btn:hover, .icon-btn:hover:not(:disabled) {
+    color: var(--ink); border-color: var(--ink-3); background: var(--accent-soft); transform: none;
+  }
+  .moods button[aria-pressed="true"], .mini-btn[aria-pressed="true"], .emo-pills button[aria-pressed="true"],
+  .examples button.active-ex {
+    background: var(--ink); color: var(--bg); border-color: var(--ink); box-shadow: none; font-weight: 500;
+  }
+  .emo-pills button[aria-pressed="true"][data-emo] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .moods .sw, .mini-btn .sw { border-radius: 2px; }
+  .moods button[data-key="auto"] .sw { width: 8px; height: 8px; background: none; border: 1.5px solid currentColor; border-radius: 50%; }
+  .moods button[aria-pressed="true"] .sw { outline: 1.5px solid var(--bg); }
+
+  /* the speak button: a plain ink square, no glow */
+  .speak-orb { background: var(--ink); color: var(--bg); box-shadow: none; border-radius: 12px; }
+  .speak-orb:hover:not(:disabled) { transform: none; background: var(--accent); }
+  .speak-orb.busy { animation: none; opacity: .55; }
+  .hero-title em { color: var(--ink); }
+  .pulse { background: var(--ink-3); }
+
+  /* badges and kickers: typewriter notes, not pills */
+  .badge, .badge.zero, .badge.net, .film-chip { background: none; color: var(--ink-3); border: 1px solid var(--line); border-radius: 4px; }
+  .ch-fact span, .kicker, .examples-label, .emo-label { color: var(--ink-3); }
+  .ch-analogy { border-color: var(--line-strong); }
+
+  /* emotion bars and sliders: solid, thin */
+  .vec-track { height: 4px; border-radius: 2px; }
+  .vec-fill { border-radius: 2px; }
+  .vec-fill.joy { background: rgb(244, 114, 48); } .vec-fill.sadness { background: rgb(37, 125, 224); }
+  .vec-fill.anger { background: rgb(236, 70, 71); } .vec-fill.fear { background: rgb(106, 76, 226); }
+  :root[data-theme="dark"] .vec-fill.joy { background: rgb(231, 102, 36); } :root[data-theme="dark"] .vec-fill.sadness { background: rgb(51, 140, 237); }
+  :root[data-theme="dark"] .vec-fill.anger { background: rgb(235, 98, 99); } :root[data-theme="dark"] .vec-fill.fear { background: rgb(152, 135, 239); }
+  input[type="range"] { height: 2px; background: var(--line-strong); border-radius: 0; }
+  input[type="range"]::-webkit-slider-thumb { background: var(--ink); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--ink); }
+  input[type="range"]::-moz-range-thumb { background: var(--ink); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--ink); }
+
+  /* the finale: numbers on paper */
+  .stat-unit { color: var(--ink-3); }
+
+  /* ---------- the lab ---------- */
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+  .examples button {
+    text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    font-size: 12px; line-height: 1.35; background: var(--surface-strong);
+  }
+  .examples button .ex-k { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+  .examples button .ex-t { font-family: "Instrument Serif", Georgia, serif; font-size: 16px; color: var(--ink);
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .examples button.active-ex .ex-k, .examples button.active-ex .ex-t { color: var(--bg); }
+  .hero-player { background: var(--surface-inset); border: 0; border-radius: 10px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dl-link, .share-btn { font: inherit; font-size: 12.5px; padding: 5px 11px; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .share-btn.done { color: var(--ink); border-color: var(--ink); }
+  .share-btn.hidden { display: none; }
+  .tweaks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-top: 14px; }
+  @media (max-width: 560px) { .tweaks-grid { grid-template-columns: 1fr; } }
+  .lab-title { font-family: "Instrument Serif", Georgia, serif; font-size: 26px; font-weight: 400; margin: 0 0 4px; }
+  .lab-sub { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; }
+  .lang-btn { font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em; height: 40px; min-width: 44px; padding: 0 10px; cursor: pointer; }
+  .hero-tools { position: absolute; top: 20px; right: 20px; z-index: 2; display: flex; gap: 8px; }
+  .hero-tools .hero-theme { position: static; }
+  @media (max-width: 680px) { .hero-tools { top: 14px; right: 14px; } }
+  /* two languages: the other one is hidden, whatever the element's own display */
+  :root:not([data-lang="en"]) [data-l="en"], :root[data-lang="en"] [data-l="it"] { display: none !important; }
+
+  /* the scroll cue: only the arrow bobs */
+  .scroll-cue span { animation: none; font-size: inherit; }
+  .scroll-cue .cue-arrow { font-size: 18px; animation: bob 2.2s ease-in-out infinite; }
+  /* how Aria learned */
+  .learn { margin-top: 90px; }
+  .learn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 760px) { .learn-grid { grid-template-columns: 1fr; } }
+  .learn-card { padding: 20px 22px; }
+  .learn-card h3 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1; margin: 4px 0 8px; }
+  .learn-card p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+  .learn-card .ch-num { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--ink-3); }
+  .learn-more { text-align: center; margin: 18px 0 0; font-size: 14px; }
+  .learn-more a { color: var(--ink-2); }
+  .lab { margin-top: 90px; }
+
 </style>
 </head>
 <body>
-<div class="atmosphere" aria-hidden="true">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-</div>
-
 <!-- HERO: the wind, the name, one line to type -->
 <section id="hero" class="hero" aria-label="Aria">
   <canvas id="wind" class="wind" aria-hidden="true"></canvas>
-  <button id="theme-toggle" class="theme-btn hero-theme" title="Cambia tema chiaro / scuro" aria-label="Cambia tema">
-    <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-  </button>
+  <div class="hero-tools">
+    <button id="lang-toggle" class="lang-btn" type="button"
+      data-it-attr='{"aria-label": "English version", "title": "English version"}'
+      data-en-attr='{"aria-label": "Versione italiana", "title": "Versione italiana"}'><span data-l="it">EN</span><span data-l="en">IT</span></button>
+    <button id="theme-toggle" class="theme-btn hero-theme" type="button"
+      data-it-attr='{"aria-label": "Cambia tema chiaro / scuro", "title": "Cambia tema chiaro / scuro"}'
+      data-en-attr='{"aria-label": "Switch light / dark theme", "title": "Switch light / dark theme"}'>
+      <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+  </div>
   <div class="hero-inner">
     <h1 class="hero-title">Aria<em>.</em></h1>
-    <p class="hero-sub">Una voce italiana fatta d’aria. <span>Capisce cosa dice, e lo dice con l’emozione giusta.</span></p>
-    <div id="hero-words" class="hero-words" aria-hidden="true"><span class="hint">Scrivi una frase, premi ▶ e guarda il vento.</span></div>
+    <p class="hero-sub"><span data-l="it">Una voce italiana fatta d’aria. <span>Legge le tue parole e ci mette l’emozione giusta.</span></span><span data-l="en">An Italian voice made of air. <span>It reads your words and gives them the right emotion.</span></span></p>
+    <div id="hero-words" class="hero-words" aria-hidden="true"><span class="hint"><span data-l="it">Scrivi una frase, premi ▶ e guarda il vento.</span><span data-l="en">Type a sentence in Italian, press ▶ and watch the wind.</span></span></div>
     <div class="composer">
-      <textarea id="text" lang="it" spellcheck="false" rows="2" aria-label="Frase italiana">Ciao, piacere di conoscerti! Sono Aria, una voce italiana nata da zero: leggera abbastanza da stare nel tuo browser, e veloce abbastanza da non farti mai aspettare.</textarea>
-      <button id="speak" class="speak-orb" disabled aria-label="Parla (⌘ Invio)" title="Parla (⌘ Invio)">
+      <textarea id="text" lang="it" spellcheck="false" rows="2"
+        data-it-attr='{"aria-label": "Frase italiana"}' data-en-attr='{"aria-label": "Italian sentence"}'>Ciao, piacere di conoscerti! Sono Aria, una voce italiana nata da zero: leggera abbastanza da stare nel tuo browser, e veloce abbastanza da non farti mai aspettare.</textarea>
+      <button id="speak" class="speak-orb" disabled
+        data-it-attr='{"aria-label": "Parla (Invio)", "title": "Parla (Invio)"}' data-en-attr='{"aria-label": "Speak (Enter)", "title": "Speak (Enter)"}'>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
       </button>
     </div>
-    <div id="moods" class="moods" role="group" aria-label="Emozione"></div>
-    <span id="status" class="status hero-status" role="status"><span class="pulse"></span> Caricamento di Aria (7 MB)…</span>
+    <div id="moods" class="moods" role="group" data-it-attr='{"aria-label": "Emozione"}' data-en-attr='{"aria-label": "Emotion"}'></div>
+    <span id="status" class="status hero-status" role="status"><span class="pulse"></span> <span data-l="it">Caricamento di Aria (7 MB)…</span><span data-l="en">Loading Aria (7 MB)…</span></span>
   </div>
-  <a href="#studio" class="scroll-cue">Guarda come fa a parlare<span aria-hidden="true">↓</span></a>
+  <a href="#studio" class="scroll-cue"><span data-l="it">Guarda come fa a parlare</span><span data-l="en">See how Aria speaks</span><span class="cue-arrow" aria-hidden="true">↓</span></a>
 </section>
 
 <main id="studio">
   <!-- THE STORY: a sentence's journey through Aria (sticky stage + chapters) -->
-  <section id="story" class="story" aria-label="Come fa Aria a parlare">
+  <section id="story" class="story" data-it-attr='{"aria-label": "Come fa Aria a parlare"}' data-en-attr='{"aria-label": "How Aria speaks"}'>
     <header class="story-head reveal">
-      <p class="kicker">Il viaggio di una frase</p>
-      <h2>Come fa Aria a parlare</h2>
-      <p>Dalla tua frase all’onda sonora, in sei passi. Scorri: ognuno succede davvero, adesso, sulla frase che hai scritto in alto.</p>
+      <p class="kicker"><span data-l="it">Il viaggio di una frase</span><span data-l="en">The journey of a sentence</span></p>
+      <h2><span data-l="it">Come fa Aria a parlare</span><span data-l="en">How Aria speaks</span></h2>
+      <p><span data-l="it">Dalla tua frase all’onda sonora, in sei passi. Scorri: ognuno succede davvero, adesso, sulla frase che hai scritto in alto.</span><span data-l="en">From your sentence to the sound wave, in six steps. Scroll: each one really happens, right now, on the sentence you typed above.</span></p>
     </header>
     <div class="story-body">
       <div class="stage-wrap">
@@ -704,112 +827,170 @@
           <canvas id="stage-canvas"></canvas>
           <div id="stage-dom" class="stage-dom"></div>
           <div class="stage-hud">
-            <span id="stage-step" class="mono">01 · Leggere</span>
-            <button id="stage-play" class="mini-btn" type="button">▶ Ascolta la frase</button>
+            <span id="stage-step" class="mono">01</span>
+            <button id="stage-play" class="mini-btn" type="button"><span data-l="it">▶ Ascolta la frase</span><span data-l="en">▶ Listen</span></button>
           </div>
         </div>
       </div>
       <div class="chapters">
         <article class="chapter" data-scene="read">
           <span class="ch-num">01</span>
-          <h3>Leggere</h3>
-          <p class="ch-analogy">Come un attore che, prima di recitare, si segna il copione.</p>
-          <p>Prima di tutto Aria legge come farebbe una persona. I numeri diventano parole (<em>15 → quindici</em>), le sigle si sillabano, le parole straniere si dicono all’italiana.</p>
-          <p>Poi trasforma le lettere in <strong>suoni</strong>, scritti con l’alfabeto fonetico (IPA): «c» davanti a «i» diventa <em>tʃ</em>, «gn» diventa <em>ɲ</em>. Decide dove cade l’<strong>accento</strong> (le caselle piene) e quali consonanti sono <strong>doppie</strong> (sottolineate).</p>
-          <p class="ch-fact"><span>Lo sapevi?</span> Qui non c’è nessuna rete neurale: solo regole di grammatica italiana scritte a mano. Se Aria sbaglia un accento, si corregge un dizionario, non si riaddestra niente.</p>
-          <span class="badge zero">0 parametri · regole a mano</span>
+          <h3><span data-l="it">Leggere</span><span data-l="en">Reading</span></h3>
+          <p class="ch-analogy" data-l="it">Come un attore che, prima di recitare, si segna il copione.</p>
+          <p class="ch-analogy" data-l="en">Like an actor marking up the script before going on stage.</p>
+          <p data-l="it">Prima di tutto Aria legge come farebbe una persona. I numeri diventano parole (<em>15 → quindici</em>), le sigle si sillabano, le parole straniere si dicono all’italiana.</p>
+          <p data-l="en">First of all Aria reads the way a person would. Numbers become words (<em>15 → quindici</em>), acronyms are spelled out, foreign words are said the Italian way.</p>
+          <p data-l="it">Poi trasforma le lettere in <strong>suoni</strong>, scritti con l’alfabeto fonetico (IPA): «c» davanti a «i» diventa <em>tʃ</em>, «gn» diventa <em>ɲ</em>. Decide dove cade l’<strong>accento</strong> (le caselle piene) e quali consonanti sono <strong>doppie</strong> (sottolineate).</p>
+          <p data-l="en">Then it turns the letters into <strong>sounds</strong>, written in the phonetic alphabet (IPA): «c» before «i» becomes <em>tʃ</em>, «gn» becomes <em>ɲ</em>. It decides where the <strong>stress</strong> falls (the filled boxes) and which consonants are <strong>double</strong> (underlined).</p>
+          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Qui non c’è nessuna rete neurale: solo regole di grammatica italiana scritte a mano. Se Aria sbaglia un accento, si corregge un dizionario, non si riaddestra niente.</p>
+          <p class="ch-fact" data-l="en"><span>Did you know?</span> There is no neural network here: only rules of Italian grammar, written by hand. If Aria gets a stress wrong, you fix a dictionary; nothing is retrained.</p>
+          <span class="badge zero"><span data-l="it">0 parametri · regole a mano</span><span data-l="en">0 parameters · hand-written rules</span></span>
         </article>
         <article class="chapter" data-scene="time">
           <span class="ch-num">02</span>
-          <h3>Il tempo</h3>
-          <p class="ch-analogy">Come un direttore d’orchestra che decide quanto tenere ogni nota.</p>
-          <p>Da qui in poi lavora la rete neurale. Quattro blocchi <strong>Transformer</strong> leggono tutta la frase insieme, ogni suono «guarda» tutti gli altri, e decidono <strong>quanto dura</strong> ognuno, a fette di 10 millesimi di secondo.</p>
-          <p>Ogni barra è un suono, larga quanto dura. Le barre piene sono le vocali accentate: in italiano durano di più. Gli spazi sono le pause, dove si prende fiato.</p>
-          <p class="ch-fact"><span>Lo sapevi?</span> Una frase di 4 secondi sono 400 fette. Aria le calcola tutte in parallelo, non una dopo l’altra: per questo è così veloce.</p>
-          <span class="badge">2,1M parametri · text.onnx</span>
+          <h3><span data-l="it">Il tempo</span><span data-l="en">Timing</span></h3>
+          <p class="ch-analogy" data-l="it">Come un direttore d’orchestra che decide quanto tenere ogni nota.</p>
+          <p class="ch-analogy" data-l="en">Like a conductor deciding how long to hold each note.</p>
+          <p data-l="it">Da qui in poi lavora la rete neurale. Quattro blocchi <strong>Transformer</strong> leggono tutta la frase insieme, ogni suono «guarda» tutti gli altri, e decidono <strong>quanto dura</strong> ognuno, a fette di 10 millesimi di secondo.</p>
+          <p data-l="en">From here on the neural network is at work. Four <strong>Transformer</strong> blocks read the whole sentence at once, every sound «looks at» all the others, and they decide <strong>how long</strong> each one lasts, in slices of 10 thousandths of a second.</p>
+          <p data-l="it">Ogni barra è un suono, larga quanto dura. Le barre piene sono le vocali accentate: in italiano durano di più. Gli spazi sono le pause, dove si prende fiato. Se il testo è lungo, qui vedi la prima frase.</p>
+          <p data-l="en">Each bar is a sound, as wide as it lasts. The dark bars are stressed vowels: in Italian they last longer. The gaps are pauses, where one takes a breath. For a long text you see its first sentence.</p>
+          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Una frase di 4 secondi sono 400 fette. Aria le calcola tutte in parallelo, non una dopo l’altra: per questo è così veloce.</p>
+          <p class="ch-fact" data-l="en"><span>Did you know?</span> A 4-second sentence is 400 slices. Aria computes them all in parallel, not one after the other: that is why it is so fast.</p>
+          <span class="badge"><span data-l="it">2,1M parametri · text.onnx</span><span data-l="en">2.1M parameters · text.onnx</span></span>
         </article>
         <article class="chapter" data-scene="melody">
           <span class="ch-num">03</span>
-          <h3>La melodia</h3>
-          <p class="ch-analogy">È lo spartito della voce: senza, Aria parlerebbe su una nota sola, come un robot.</p>
-          <p>Per ogni fetta di 10 ms Aria decide quanto è <strong>acuta</strong> la voce, cioè quante volte al secondo vibrano le corde vocali (i <strong>Hz</strong>), e se vibrano o no.</p>
-          <p>Dove la curva si interrompe, le corde sono ferme: sono le consonanti soffiate come <em>s, f, t</em>. Le domande salgono alla fine, gli accenti spingono la voce in alto.</p>
+          <h3><span data-l="it">La melodia</span><span data-l="en">The melody</span></h3>
+          <p class="ch-analogy" data-l="it">È lo spartito della voce: senza, Aria parlerebbe su una nota sola, come un robot.</p>
+          <p class="ch-analogy" data-l="en">It is the voice’s score: without it, Aria would speak on a single note, like a robot.</p>
+          <p data-l="it">Per ogni fetta di 10 ms Aria decide quanto è <strong>acuta</strong> la voce, cioè quante volte al secondo vibrano le corde vocali (i <strong>Hz</strong>), e se vibrano o no.</p>
+          <p data-l="en">For every 10 ms slice Aria decides how <strong>high</strong> the voice is, that is how many times a second the vocal folds vibrate (the <strong>Hz</strong>), and whether they vibrate at all.</p>
+          <p data-l="it">Dove la linea si interrompe, le corde sono ferme: sono le consonanti soffiate come <em>s, f, t</em>. Le domande salgono alla fine, gli accenti spingono la voce in alto.</p>
+          <p data-l="en">Where the line breaks, the folds are at rest: those are hissing consonants like <em>s, f, t</em>. Questions rise at the end, stresses push the voice up.</p>
           <div class="ch-actions">
-            <button id="alt-melody" class="mini-btn" type="button" disabled>↻ Inventa un’altra melodia</button>
-            <button id="std-melody" class="mini-btn" type="button" style="display:none">Torna alla melodia predetta</button>
+            <button id="alt-melody" class="mini-btn" type="button" disabled><span data-l="it">↻ Inventa un’altra melodia</span><span data-l="en">↻ Invent another melody</span></button>
+            <button id="std-melody" class="mini-btn" type="button" style="display:none"><span data-l="it">Torna alla melodia predetta</span><span data-l="en">Back to the predicted melody</span></button>
           </div>
-          <p class="ch-fact"><span>Lo sapevi?</span> «Inventa un’altra melodia» usa una piccola rete a parte che disegna intonazioni sempre diverse per la stessa frase, come un lettore che non legge mai due volte uguale.</p>
-          <span class="badge">1,0M parametri · prosody.onnx</span>
+          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> «Inventa un’altra melodia» usa una piccola rete a parte che disegna intonazioni sempre diverse per la stessa frase, come un lettore che non legge mai due volte uguale.</p>
+          <p class="ch-fact" data-l="en"><span>Did you know?</span> «Invent another melody» uses a small separate network that draws ever different intonations for the same sentence, like a reader who never reads it twice the same way.</p>
+          <span class="badge"><span data-l="it">1,0M parametri · prosody.onnx</span><span data-l="en">1.0M parameters · prosody.onnx</span></span>
         </article>
         <article class="chapter" data-scene="mouth">
           <span class="ch-num">04</span>
-          <h3>La forma della bocca</h3>
-          <p class="ch-analogy">Le corde vocali fanno sempre lo stesso ronzio. È la bocca, come la cassa di una chitarra, a trasformarlo in «a» o in «i».</p>
-          <p>Per ogni fetta di tempo, 60 numeri descrivono il <strong>filtro della bocca</strong>: quali frequenze risuonano (le colline della curva) e quali vengono smorzate.</p>
-          <p>Scorri e la curva cambia suono dopo suono. Sotto, l’<strong>impronta</strong> di ogni vocale della tua frase: confronta la «a», con la bocca aperta, e la «i», con la lingua in avanti.</p>
-          <p class="ch-fact"><span>Lo sapevi?</span> Le colline si chiamano <em>formanti</em>. Bastano le prime due per distinguere le vocali: è così che le riconosci anche quando qualcuno sussurra.</p>
-          <span class="badge">2,5M parametri · envelopes.onnx</span>
+          <h3><span data-l="it">La forma della bocca</span><span data-l="en">The shape of the mouth</span></h3>
+          <p class="ch-analogy" data-l="it">Le corde vocali fanno sempre lo stesso ronzio. È la bocca, come la cassa di una chitarra, a trasformarlo in «a» o in «i».</p>
+          <p class="ch-analogy" data-l="en">The vocal folds always make the same buzz. It is the mouth, like the body of a guitar, that turns it into «a» or «i».</p>
+          <p data-l="it">Per ogni fetta di tempo, 60 numeri descrivono il <strong>filtro della bocca</strong>: quali frequenze risuonano (le colline della curva) e quali vengono smorzate.</p>
+          <p data-l="en">For every slice of time, 60 numbers describe the <strong>filter of the mouth</strong>: which frequencies resonate (the hills of the curve) and which are damped.</p>
+          <p data-l="it">Scorri e la curva cambia suono dopo suono. Sotto, l’<strong>impronta</strong> di ogni vocale della tua frase: confronta la «a», con la bocca aperta, e la «i», con la lingua in avanti.</p>
+          <p data-l="en">Scroll and the curve changes sound after sound. Below, the <strong>fingerprint</strong> of each vowel of your sentence: compare «a», with the mouth open, and «i», with the tongue forward.</p>
+          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Le colline si chiamano <em>formanti</em>. Bastano le prime due per distinguere le vocali: è così che le riconosci anche quando qualcuno sussurra.</p>
+          <p class="ch-fact" data-l="en"><span>Did you know?</span> The hills are called <em>formants</em>. The first two are enough to tell the vowels apart: that is how you recognize them even when someone whispers.</p>
+          <span class="badge"><span data-l="it">2,5M parametri · envelopes.onnx</span><span data-l="en">2.5M parameters · envelopes.onnx</span></span>
         </article>
         <article class="chapter" data-scene="source">
           <span class="ch-num">05</span>
-          <h3>Corde vocali e respiro</h3>
-          <p class="ch-analogy">Come un organo: le canne vibrano, il mantice soffia.</p>
-          <p>Qui non c’è nessuna rete neurale, solo una formula fissa. Un <strong>pettine di armoniche</strong> (la nota della melodia e tutti i suoi multipli) imita le corde vocali. Un <strong>rumore filtrato</strong> imita il respiro e le consonanti soffiate. Entrambi passano dal filtro della bocca.</p>
-          <p>Premi ▶ e guarda gli oscilloscopi: un’onda regolare più un’onda caotica fanno la voce, 24 000 numeri al secondo.</p>
+          <h3><span data-l="it">Corde vocali e respiro</span><span data-l="en">Vocal folds and breath</span></h3>
+          <p class="ch-analogy" data-l="it">Come un organo: le canne vibrano, il mantice soffia.</p>
+          <p class="ch-analogy" data-l="en">Like an organ: the pipes vibrate, the bellows blow.</p>
+          <p data-l="it">Qui non c’è nessuna rete neurale, solo una formula fissa. Un <strong>pettine di armoniche</strong> (la nota della melodia e tutti i suoi multipli) imita le corde vocali. Un <strong>rumore filtrato</strong> imita il respiro e le consonanti soffiate. Entrambi passano dal filtro della bocca.</p>
+          <p data-l="en">No neural network here, just a fixed formula. A <strong>comb of harmonics</strong> (the note of the melody and all its multiples) imitates the vocal folds. <strong>Filtered noise</strong> imitates the breath and the hissing consonants. Both go through the filter of the mouth.</p>
+          <p data-l="it">Premi ▶ e guarda gli oscilloscopi: un’onda regolare più un’onda caotica fanno la voce, 24 000 numeri al secondo.</p>
+          <p data-l="en">Press ▶ and watch the oscilloscopes: a regular wave plus a chaotic wave make the voice, 24,000 numbers a second.</p>
           <div class="ch-actions">
-            <button id="hear-comb" class="mini-btn" type="button" disabled>▶ Solo corde vocali</button>
-            <button id="hear-noise" class="mini-btn" type="button" disabled>▶ Solo respiro</button>
-            <button id="hear-full" class="mini-btn" type="button" disabled>▶ Insieme</button>
+            <button id="hear-comb" class="mini-btn" type="button" disabled><span data-l="it">▶ Solo corde vocali</span><span data-l="en">▶ Folds only</span></button>
+            <button id="hear-noise" class="mini-btn" type="button" disabled><span data-l="it">▶ Solo respiro</span><span data-l="en">▶ Breath only</span></button>
+            <button id="hear-full" class="mini-btn" type="button" disabled><span data-l="it">▶ Insieme</span><span data-l="en">▶ Together</span></button>
           </div>
-          <p class="ch-fact"><span>Lo sapevi?</span> Quasi tutte le voci sintetiche moderne usano qui un’altra rete neurale, il <em>vocoder</em>. Aria usa la fisica: per questo è così piccola, e il suono resta pulito.</p>
-          <span class="badge zero">0 parametri · matematica pura</span>
+          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Quasi tutte le voci sintetiche moderne usano qui un’altra rete neurale, il <em>vocoder</em>. Aria usa la fisica: per questo è così piccola. Il prezzo? Accanto a una voce vera resta un leggero fruscio.</p>
+          <p class="ch-fact" data-l="en"><span>Did you know?</span> Almost every modern synthetic voice uses another neural network here, the <em>vocoder</em>. Aria uses physics: that is why it is so small. The price? Next to a real voice, a slight hiss remains.</p>
+          <span class="badge zero"><span data-l="it">0 parametri · matematica pura</span><span data-l="en">0 parameters · pure math</span></span>
         </article>
         <article class="chapter" data-scene="emotions">
           <span class="ch-num">06</span>
-          <h3>Una frase, cinque anime</h3>
-          <p class="ch-analogy">Lo stesso copione dato a cinque attrici diverse.</p>
-          <p>Le emozioni non sono un effetto aggiunto alla fine: entrano in <strong>ogni strato</strong> della rete. Con una tecnica che si chiama <strong>FiLM</strong>, quattro manopole (gioia, rabbia, tristezza, paura) spostano e allargano i calcoli interni.</p>
-          <p>Ecco la tua frase detta in cinque modi: la rabbia sale, la tristezza rallenta e si appiattisce. Premi un’emozione per ascoltarla.</p>
+          <h3><span data-l="it">Una frase, cinque anime</span><span data-l="en">One sentence, five souls</span></h3>
+          <p class="ch-analogy" data-l="it">Lo stesso copione dato a cinque attrici diverse.</p>
+          <p class="ch-analogy" data-l="en">The same script given to five different actresses.</p>
+          <p data-l="it">Le emozioni non sono un effetto aggiunto alla fine: entrano in <strong>ogni strato</strong> della rete. Con una tecnica che si chiama <strong>FiLM</strong>, quattro manopole (gioia, rabbia, tristezza, paura) spostano e allargano i calcoli interni.</p>
+          <p data-l="en">Emotions are not an effect added at the end: they enter <strong>every layer</strong> of the network. With a technique called <strong>FiLM</strong>, four knobs (joy, anger, sadness, fear) shift and stretch the computations inside.</p>
+          <p data-l="it">Ecco la tua frase detta in cinque modi, una riga per emozione, con la lettura neutra in grigio dietro: la rabbia sale, la tristezza scende e rallenta. Premi un’emozione per ascoltarla.</p>
+          <p data-l="en">Here is your sentence said in five ways, one row per emotion, with the neutral reading in grey behind: anger goes up, sadness goes down and slows down. Press an emotion to hear it.</p>
           <div id="emo-plays" class="ch-actions"></div>
-          <p>Chi gira le manopole quando scrivi tu? Un <strong>lettore di parole</strong> grande appena 80 KB. Guarda ogni frase, parola per parola e anche a pezzi di parola («inaccettabil…», «…issima»), e sceglie l’emozione. Così indovina anche parole che non ha mai visto. Su 60 frasi nuove, scritte apposta per metterlo alla prova, ne azzecca 55.</p>
-          <p class="ch-fact"><span>Lo sapevi?</span> Le manopole si possono anche mescolare: un po’ di tristezza con un po’ di gioia fa la nostalgia. Provalo nel cerchio del Laboratorio, qui sotto.</p>
-          <span class="badge">FiLM · 4 emozioni da mescolare</span>
+          <p data-l="it">Chi gira le manopole quando scrivi tu? Un <strong>lettore di parole</strong> grande appena 80 KB. Guarda ogni frase, parola per parola e anche a pezzi di parola («inaccettabil…», «…issima»), e sceglie l’emozione. Ha imparato da migliaia di frasi etichettate e da altre 2.171 scritte ed etichettate da un modello linguistico molto più grande, Qwen3-8B, che gli ha fatto da insegnante. Su 60 frasi nuove, scritte apposta per metterlo alla prova, ne azzecca 55.</p>
+          <p data-l="it">Anche la rete ha una sua piccola «testa» che indovina l’emozione, ma impara solo dalle frasi con un audio emotivo, poco più di mille. Il lettore di parole impara dal solo testo, quindi da molte più frasi: per questo, sulle frasi di tutti i giorni, sceglie meglio.</p>
+          <p data-l="en">Who turns the knobs when you type? A <strong>word reader</strong> of just 80 KB. It looks at each sentence, word by word and also in pieces of words («inaccettabil…», «…issima»), and picks the emotion. It learned from thousands of labelled sentences, plus 2,171 more written and labelled by a much bigger language model, Qwen3-8B, acting as its teacher. On 60 new sentences, written to test it, it gets 55 right.</p>
+          <p data-l="en">The network also has its own small «head» that guesses the emotion, but it can only learn from sentences with emotional audio, a little over a thousand. The word reader learns from text alone, so from many more sentences: that is why it chooses better on everyday sentences.</p>
+          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Le manopole si possono anche mescolare: un po’ di tristezza con un po’ di gioia fa la nostalgia. Provalo nel cerchio del Laboratorio, qui sotto.</p>
+          <p class="ch-fact" data-l="en"><span>Did you know?</span> The knobs can also be mixed: a little sadness with a little joy makes nostalgia. Try it in the circle of the Lab, below.</p>
+          <span class="badge"><span data-l="it">FiLM · 4 emozioni da mescolare</span><span data-l="en">FiLM · 4 emotions to mix</span></span>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- THE LAB: ready sentences, knobs, the emotion mesh -->
-  <section id="lab" class="lab" aria-label="Laboratorio">
+  <!-- HOW ARIA LEARNED: the training, in four cards -->
+  <section id="learn" class="learn">
     <header class="story-head reveal">
-      <p class="kicker">Laboratorio</p>
-      <h2>Mettila alla prova</h2>
-      <p>Frasi pronte, velocità e altezza, e il cerchio delle emozioni: trascina il punto per mescolarle.</p>
+      <p class="kicker"><span data-l="it">Dietro le quinte</span><span data-l="en">Behind the scenes</span></p>
+      <h2><span data-l="it">Come ha imparato Aria</span><span data-l="en">How Aria learned</span></h2>
+      <p><span data-l="it">Aria è stata addestrata da zero, in circa cinque ore su una sola scheda grafica. Ecco da cosa ha imparato.</span><span data-l="en">Aria was trained from scratch, in about five hours on a single graphics card. This is what it learned from.</span></p>
+    </header>
+    <div class="learn-grid">
+      <article class="card learn-card reveal">
+        <span class="ch-num">I</span>
+        <h3><span data-l="it">La voce maestra</span><span data-l="en">The teacher voice</span></h3>
+        <p data-l="it">Aria non ha mai ascoltato una persona: ha imparato da una voce sintetica, la «voce 7», scelta alla cieca tra 32 candidate disegnate con Qwen3-TTS. Così non imita nessuno di reale.</p>
+        <p data-l="en">Aria never listened to a person: it learned from a synthetic voice, «voice 7», picked blind among 32 candidates designed with Qwen3-TTS. So it imitates no real person.</p>
+      </article>
+      <article class="card learn-card reveal">
+        <span class="ch-num">II</span>
+        <h3><span data-l="it">21 ore di frasi</span><span data-l="en">21 hours of sentences</span></h3>
+        <p data-l="it">17.248 frasi da Common Voice, da romanzi di pubblico dominio e con numeri, date e prezzi, più 1.200 brani lunghi per imparare la melodia delle frasi lunghe. Whisper ha riascoltato ogni frase: quelle lette male sono state rifatte.</p>
+        <p data-l="en">17,248 sentences from Common Voice, public-domain novels and templates full of numbers, dates and prices, plus 1,200 long passages to learn the melody of long sentences. Whisper listened to every one: misread ones were made again.</p>
+      </article>
+      <article class="card learn-card reveal">
+        <span class="ch-num">III</span>
+        <h3><span data-l="it">Il falsario e l’esperto</span><span data-l="en">The forger and the expert</span></h3>
+        <p data-l="it">Dopo 50.000 passi Aria parla chiaro, ma con un suono metallico. Poi 30.000 passi di GAN: piccole reti «critiche» cercano di distinguere Aria dalla voce vera, e lei impara a ingannarle.</p>
+        <p data-l="en">After 50,000 steps Aria speaks clearly, but with a metallic sound. Then 30,000 GAN steps: small «critic» networks try to tell Aria from the real voice, and Aria learns to fool them.</p>
+      </article>
+      <article class="card learn-card reveal">
+        <span class="ch-num">IV</span>
+        <h3><span data-l="it">Le emozioni</span><span data-l="en">The emotions</span></h3>
+        <p data-l="it">Attrici virtuali hanno recitato frasi emotive, ChatterboxVC le ha trasformate nella voce 7 e un riconoscitore di emozioni ha tenuto le 1.100 più convincenti. Aria le ha imparate in una fase breve, senza toccare il lettore del testo.</p>
+        <p data-l="en">Virtual actresses performed emotional sentences, ChatterboxVC turned them into voice 7 and an emotion recognizer kept the 1,100 most convincing. Aria learned them in a short phase, without touching the text reader.</p>
+      </article>
+    </div>
+    <p class="learn-more reveal"><a href="https://github.com/manuel-ds/aria-tts#how-aria-learned"><span data-l="it">Tutti i dettagli, con le curve di apprendimento, nel README del progetto →</span><span data-l="en">All the details, with the learning curves, in the project’s README →</span></a></p>
+  </section>
+
+  <!-- THE LAB: ready sentences, knobs, the emotion circle -->
+  <section id="lab" class="lab" data-it-attr='{"aria-label": "Laboratorio"}' data-en-attr='{"aria-label": "Lab"}'>
+    <header class="story-head reveal">
+      <p class="kicker"><span data-l="it">Laboratorio</span><span data-l="en">Lab</span></p>
+      <h2><span data-l="it">Mettila alla prova</span><span data-l="en">Put it to the test</span></h2>
+      <p><span data-l="it">Frasi pronte, velocità e tono, e il cerchio delle emozioni.</span><span data-l="en">Ready-made sentences, speed and pitch, and the circle of emotions.</span></p>
     </header>
 
-  <ul class="facts reveal">
-    <li id="fact-size"><span class="dot dot-sky"></span> 6,1M parametri · 7 MB (int8)</li>
-    <li><span class="dot dot-cyan"></span> 24 kHz · 100% nel browser</li>
-    <li><span class="dot dot-indigo"></span> Sintetizzatore fisico DDSP</li>
-    <li id="fact-extra">4 emozioni controllabili (FiLM)</li>
-  </ul>
-
   <!-- STUDIO: examples, player, knobs -->
-  <section class="card reveal" aria-label="Prova Aria">
+  <section class="card reveal" data-it-attr='{"aria-label": "Prova Aria"}' data-en-attr='{"aria-label": "Try Aria"}'>
     <div class="examples-head">
-      <span class="examples-label">Frasi da provare</span>
-      <button id="shuffle-example" class="shuffle-btn" type="button" title="Scegli una frase a caso">↻ Frase a caso</button>
+      <h3 class="lab-title"><span data-l="it">Frasi da provare</span><span data-l="en">Sentences to try</span></h3>
+      <button id="shuffle-example" class="shuffle-btn" type="button"
+        data-it-attr='{"title": "Scegli una frase a caso"}' data-en-attr='{"title": "Pick a random sentence"}'><span data-l="it">↻ Frase a caso</span><span data-l="en">↻ Random sentence</span></button>
     </div>
-    <div class="examples" id="examples" aria-label="Frasi di esempio"></div>
+    <div class="examples" id="examples" data-it-attr='{"aria-label": "Frasi di esempio"}' data-en-attr='{"aria-label": "Example sentences"}'></div>
 
     <div class="hero-player">
       <div class="wave-box">
         <canvas id="hero-wave"></canvas>
-        <div id="wave-hint" class="wave-hint">Premi «Parla» per ascoltare Aria e vedere la pipeline accendersi qui sotto</div>
+        <div id="wave-hint" class="wave-hint"><span data-l="it">Scegli una frase o premi ▶ in alto per ascoltare Aria</span><span data-l="en">Pick a sentence or press ▶ at the top to hear Aria</span></div>
       </div>
       <div class="transport">
         <div class="transport-left">
-          <button id="play-toggle" class="icon-btn" disabled aria-label="Riproduci o metti in pausa">
+          <button id="play-toggle" class="icon-btn" disabled
+            data-it-attr='{"aria-label": "Riproduci o metti in pausa"}' data-en-attr='{"aria-label": "Play or pause"}'>
             <svg id="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             <svg id="ic-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
@@ -817,62 +998,65 @@
         </div>
         <div class="telemetry mono">
           <span id="timing"></span>
-          <a id="download" class="dl-link hidden" download="aria.wav" href="#">Scarica WAV</a>
+        </div>
+        <div class="actions">
+          <a id="download" class="dl-link hidden" download="aria.wav" href="#"><span data-l="it">↓ Scarica WAV</span><span data-l="en">↓ Download WAV</span></a>
+          <button id="share" class="share-btn hidden" type="button"><span data-l="it">🔗 Copia link</span><span data-l="en">🔗 Copy link</span></button>
         </div>
       </div>
     </div>
 
-    <details class="tweaks">
-      <summary>▸ Regola velocità o tono</summary>
+    <div class="tweaks">
       <div class="tweaks-grid">
         <div class="tweak">
-          <label for="speed">Velocità <output id="speed-v" class="mono">1.00×</output></label>
+          <label for="speed"><span><span data-l="it">Velocità</span><span data-l="en">Speed</span></span> <output id="speed-v" class="mono">1.00×</output></label>
           <input id="speed" type="range" min="0.7" max="1.4" step="0.05" value="1">
         </div>
         <div class="tweak">
-          <label for="pitch">Altezza (Pitch) <output id="pitch-v" class="mono">1.00×</output></label>
+          <label for="pitch"><span><span data-l="it">Tono</span><span data-l="en">Pitch</span></span> <output id="pitch-v" class="mono">1.00×</output></label>
           <input id="pitch" type="range" min="0.85" max="1.20" step="0.01" value="1">
         </div>
       </div>
-    </details>
+    </div>
   </section>
 
-  <!-- EMOTIONS MESH (automatically shown when the v2 emotional ONNX model is loaded) -->
-  <section id="emotions-card" class="card emotions-card reveal" hidden aria-label="Spazio delle emozioni">
+  <!-- THE EMOTION CIRCLE (shown when the emotional model is loaded) -->
+  <section id="emotions-card" class="card emotions-card reveal" hidden
+    data-it-attr='{"aria-label": "Mescola le emozioni"}' data-en-attr='{"aria-label": "Mix the emotions"}'>
     <div class="emo-top">
-      <span class="emo-label">Mesh delle emozioni · modulazione FiLM 4D</span>
-      <span id="emo-detected" class="emo-detected mono">Neutro · [0, 0, 0, 0]</span>
+      <h3 class="lab-title"><span data-l="it">Mescola le emozioni</span><span data-l="en">Mix the emotions</span></h3>
+      <span id="emo-detected" class="emo-detected mono"></span>
     </div>
     <div class="emo-layout">
       <div class="mesh-wrap">
-        <canvas id="emotion-mesh" aria-label="Controllo 2D interattivo delle emozioni"></canvas>
-        <div class="mesh-hint">Trascina il punto per mescolare le emozioni · doppio click = neutro</div>
+        <canvas id="emotion-mesh" data-it-attr='{"aria-label": "Cerchio delle emozioni: trascina il punto"}' data-en-attr='{"aria-label": "Circle of emotions: drag the point"}'></canvas>
+        <div class="mesh-hint"><span data-l="it">Trascina il punto per mescolare le emozioni · doppio clic = neutra</span><span data-l="en">Drag the point to mix the emotions · double-click = neutral</span></div>
       </div>
       <div class="emo-controls">
-        <div id="emo-pills" class="emo-pills" role="group" aria-label="Preset emozione"></div>
-        <div class="vec-bars" aria-label="Coordinate del vettore emotivo">
+        <div id="emo-pills" class="emo-pills" role="group" data-it-attr='{"aria-label": "Emozioni pronte"}' data-en-attr='{"aria-label": "Preset emotions"}'></div>
+        <div class="vec-bars">
           <div class="vec-row">
-            <div class="vec-row-top"><span>Gioia</span><span id="v-joy" class="mono">0%</span></div>
+            <div class="vec-row-top"><span><span data-l="it">Gioia</span><span data-l="en">Joy</span></span><span id="v-joy" class="mono">0%</span></div>
             <div class="vec-track"><div id="b-joy" class="vec-fill joy"></div></div>
           </div>
           <div class="vec-row">
-            <div class="vec-row-top"><span>Rabbia</span><span id="v-anger" class="mono">0%</span></div>
+            <div class="vec-row-top"><span><span data-l="it">Rabbia</span><span data-l="en">Anger</span></span><span id="v-anger" class="mono">0%</span></div>
             <div class="vec-track"><div id="b-anger" class="vec-fill anger"></div></div>
           </div>
           <div class="vec-row">
-            <div class="vec-row-top"><span>Tristezza</span><span id="v-sadness" class="mono">0%</span></div>
+            <div class="vec-row-top"><span><span data-l="it">Tristezza</span><span data-l="en">Sadness</span></span><span id="v-sadness" class="mono">0%</span></div>
             <div class="vec-track"><div id="b-sadness" class="vec-fill sadness"></div></div>
           </div>
           <div class="vec-row">
-            <div class="vec-row-top"><span>Paura</span><span id="v-fear" class="mono">0%</span></div>
+            <div class="vec-row-top"><span><span data-l="it">Paura</span><span data-l="en">Fear</span></span><span id="v-fear" class="mono">0%</span></div>
             <div class="vec-track"><div id="b-fear" class="vec-fill fear"></div></div>
           </div>
         </div>
         <div class="tweak" id="intensity-wrap" style="max-width:290px">
-          <label for="intensity">Guida CFG (amplificazione) <output id="intensity-v" class="mono">1.0×</output></label>
+          <label for="intensity"><span><span data-l="it">Intensità dell’emozione</span><span data-l="en">Emotion strength</span></span> <output id="intensity-v" class="mono">1.0×</output></label>
           <input id="intensity" type="range" min="0.5" max="1.4" step="0.1" value="1">
         </div>
-        <div class="emo-note">Il punto nel cerchio genera un vettore continuo <code>[gioia, rabbia, tristezza, paura]</code> che modula ritmo, intonazione e timbro tramite livelli <strong>FiLM</strong>, lasciando intatto il lettore del testo.</div>
+        <div class="emo-note"><span data-l="it">Il punto nel cerchio diventa quattro numeri, <code>[gioia, rabbia, tristezza, paura]</code>, che cambiano ritmo, intonazione e timbro di Aria. Sopra un’intensità di 1 l’emozione viene esagerata.</span><span data-l="en">The point in the circle becomes four numbers, <code>[joy, anger, sadness, fear]</code>, that change Aria’s rhythm, intonation and timbre. Above a strength of 1 the emotion is exaggerated.</span></div>
       </div>
     </div>
   </section>
@@ -880,26 +1064,25 @@
   </section>
 
   <!-- FINALE: the numbers -->
-  <section class="finale" aria-label="Aria in numeri">
-    <h2 class="finale-title reveal">Tutta qui, nel tuo browser.</h2>
+  <section class="finale" data-it-attr='{"aria-label": "Aria in numeri"}' data-en-attr='{"aria-label": "Aria in numbers"}'>
+    <h2 class="finale-title reveal"><span data-l="it">Tutta qui, nel tuo browser.</span><span data-l="en">All of it, in your browser.</span></h2>
     <div class="finale-grid">
-      <div class="stat reveal"><span class="stat-num" data-count="6.1" data-decimals="1">6,1</span><span class="stat-unit">milioni</span><span class="stat-label">di parametri: 280 volte meno di Qwen3-TTS, la voce che le ha fatto da maestra</span></div>
-      <div class="stat reveal"><span class="stat-num" data-count="7" data-decimals="0">7</span><span class="stat-unit">MB</span><span class="stat-label">il modello intero, scaricato una volta sola</span></div>
-      <div class="stat reveal"><span id="stat-rtf" class="stat-num" data-count="6" data-decimals="0">6</span><span class="stat-unit">×</span><span class="stat-label">più veloce del tempo reale, qui, adesso</span></div>
-      <div class="stat reveal"><span class="stat-num" data-count="0" data-decimals="0">0</span><span class="stat-unit">server</span><span class="stat-label">quello che scrivi non lascia il tuo dispositivo</span></div>
+      <div class="stat reveal"><span class="stat-num" data-count="6.1" data-decimals="1">6,1</span><span class="stat-unit"><span data-l="it">milioni</span><span data-l="en">million</span></span><span class="stat-label"><span data-l="it">di parametri: 280 volte meno di Qwen3-TTS, la voce che le ha fatto da maestra</span><span data-l="en">parameters: 280 times fewer than Qwen3-TTS, the voice that taught it</span></span></div>
+      <div class="stat reveal"><span class="stat-num" data-count="7" data-decimals="0">7</span><span class="stat-unit">MB</span><span class="stat-label"><span data-l="it">il modello intero, scaricato una volta sola</span><span data-l="en">the whole model, downloaded once</span></span></div>
+      <div class="stat reveal"><span id="stat-rtf" class="stat-num" data-count="6" data-decimals="0">6</span><span class="stat-unit">×</span><span class="stat-label"><span data-l="it">più veloce del tempo reale, qui, adesso</span><span data-l="en">faster than real time, here, now</span></span></div>
+      <div class="stat reveal"><span class="stat-num" data-count="0" data-decimals="0">0</span><span class="stat-unit">server</span><span class="stat-label"><span data-l="it">quello che scrivi non lascia il tuo dispositivo</span><span data-l="en">what you type never leaves your device</span></span></div>
     </div>
-    <p class="finale-note reveal">Regole di lettura, rete neurale e sintetizzatore: scritti da zero, in italiano.</p>
+    <p class="finale-note reveal"><span data-l="it">Regole di lettura, rete neurale e sintetizzatore: scritti da zero, per l’italiano.</span><span data-l="en">Reading rules, neural network and synthesizer: written from scratch, for Italian.</span></p>
   </section>
 
   <footer>
-    Modello, fonemizzatore e sintetizzatore DDSP scritti da zero · Licenza MIT ·
-    <a href="https://github.com/manuel-ds/aria-tts">codice</a> ·
-    <a href="https://huggingface.co/manueldona/aria-tts">modello</a>
+    <span data-l="it">Modello, fonemizzatore e sintetizzatore DDSP scritti da zero · Licenza MIT ·</span><span data-l="en">Model, phonemizer and DDSP synthesizer written from scratch · MIT license ·</span>
+    <a href="https://github.com/manuel-ds/aria-tts"><span data-l="it">codice</span><span data-l="en">code</span></a> ·
+    <a href="https://huggingface.co/manueldona/aria-tts"><span data-l="it">modello</span><span data-l="en">model</span></a>
   </footer>
 </main>
 
 <audio id="player" preload="auto"></audio>
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
-<script type="module" src="js/app.js?v=14"></script>
+<script type="module" src="js/app.js?v=17"></script>
 </body>
 </html>

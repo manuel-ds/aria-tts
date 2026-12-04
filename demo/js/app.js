@@ -1,43 +1,44 @@
 // The Aria demo page: the hero (wind, words, emotion chips), the story of a sentence (sticky stage
 // + chapters), the lab (examples, knobs, emotion mesh) — all following the same audio playback.
 
-import { Aria, wavBlob } from "./aria.js?v=4";
+import { wavBlob } from "./aria.js?v=5";
+import { AriaClient } from "./aria_client.js?v=1";
 import { EmotionMesh, HeroWaveform } from "./visualizer.js?v=3";
-import { Wind, moodRGB } from "./wind.js?v=3";
-import { EMOTION_COLORS, Story } from "./story.js?v=8";
+import { Wind, moodRGB } from "./wind.js?v=4";
+import { EMOTION_COLORS, Story } from "./story.js?v=10";
+import { lang, num, onLang, setLang, t } from "./i18n.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 
 // Each example can optionally glide the Emotion Mesh to a fitting point (vec: [joy, anger, sadness, fear])
 // or keep the user's current emotion when vec is null (great for comparing the same sentence across the mesh!).
 const EXAMPLES = [
-  { label: "Presentazione", vec: [0, 0, 0, 0], text: "Ciao, piacere di conoscerti! Sono Aria, una voce italiana nata da zero." },
-  { label: "Stessa frase (trascina il mesh!)", vec: null, text: "Non posso credere che sia successo davvero." },
-  { label: "Numeri e data", vec: [0, 0, 0, 0], text: "Il 15/03/2026 alle 18:30 ho speso 34,50 € al mercato." },
-  { label: "Domanda", vec: [0, 0, 0, 0], text: "Scusa, mi passi il sale? Ti va di prendere un caffè dopo il lavoro?" },
-  { label: "Tristezza", vec: [0, 0, 1, 0], text: "Ho aspettato tutta la sera, ma il telefono non ha squillato." },
-  { label: "Rabbia", vec: [0, 1, 0, 0], text: "Sono due ore che aspetto, è inaccettabile!" },
-  { label: "Paura", vec: [0, 0, 0, 1], text: "C'è qualcuno dietro la porta, l'ho sentito respirare." },
-  { label: "Gioia", vec: [1, 0, 0, 0], text: "Che sorpresa meravigliosa, non me l'aspettavo proprio!" },
-  { label: "Nostalgia (blend)", vec: [0.35, 0, 0.72, 0], text: "Le foto di quell'estate mi tornano sempre in mente quando tramonta il sole." },
-  { label: "Urgenza (blend)", vec: [0, 0.55, 0, 0.75], text: "Chiudi la porta a chiave, presto! Non c'è tempo da perdere!" },
-  { label: "Racconto breve", vec: [0, 0, 0.30, 0.45], text: "Pioveva senza sosta da almeno tre ore quando ho sentito un rumore strano provenire dalle scale di legno. Mi sono fermata vicino alla finestra, ma fuori la strada era completamente vuota." },
-  { label: "Doppie e suoni", vec: [0, 0, 0, 0], text: "Il gatto dorme tranquillo sul divano, mentre fuori soffia una brezza leggera tra gli alberi." },
+  { label: ["Presentazione", "Introduction"], vec: [0, 0, 0, 0], text: "Ciao, piacere di conoscerti! Sono Aria, una voce italiana nata da zero." },
+  { label: ["Stessa frase, ogni emozione", "Same sentence, any emotion"], vec: null, text: "Non posso credere che sia successo davvero." },
+  { label: ["Numeri e data", "Numbers and a date"], vec: [0, 0, 0, 0], text: "Il 15/03/2026 alle 18:30 ho speso 34,50 € al mercato." },
+  { label: ["Domanda", "A question"], vec: [0, 0, 0, 0], text: "Scusa, mi passi il sale? Ti va di prendere un caffè dopo il lavoro?" },
+  { label: ["Tristezza", "Sadness"], vec: [0, 0, 1, 0], text: "Ho aspettato tutta la sera, ma il telefono non ha squillato." },
+  { label: ["Rabbia", "Anger"], vec: [0, 1, 0, 0], text: "Sono due ore che aspetto, è inaccettabile!" },
+  { label: ["Paura", "Fear"], vec: [0, 0, 0, 1], text: "C'è qualcuno dietro la porta, l'ho sentito respirare." },
+  { label: ["Gioia", "Joy"], vec: [1, 0, 0, 0], text: "Che sorpresa meravigliosa, non me l'aspettavo proprio!" },
+  { label: ["Nostalgia (miscela)", "Nostalgia (a mix)"], vec: [0.35, 0, 0.72, 0], text: "Le foto di quell'estate mi tornano sempre in mente quando tramonta il sole." },
+  { label: ["Urgenza (miscela)", "Urgency (a mix)"], vec: [0, 0.55, 0, 0.75], text: "Chiudi la porta a chiave, presto! Non c'è tempo da perdere!" },
+  { label: ["Racconto breve", "A short story"], vec: [0, 0, 0.30, 0.45], text: "Pioveva senza sosta da almeno tre ore quando ho sentito un rumore strano provenire dalle scale di legno. Mi sono fermata vicino alla finestra, ma fuori la strada era completamente vuota." },
+  { label: ["Doppie e suoni", "Double consonants"], vec: [0, 0, 0, 0], text: "Il gatto dorme tranquillo sul divano, mentre fuori soffia una brezza leggera tra gli alberi." },
 ];
 
 const EMO_PRESETS = [
-  { key: "neutral", label: "Neutro", vec: [0, 0, 0, 0] },
-  { key: "sadness", label: "Tristezza", vec: [0, 0, 1, 0] },
-  { key: "anger", label: "Rabbia", vec: [0, 1, 0, 0] },
-  { key: "fear", label: "Paura", vec: [0, 0, 0, 1] },
-  { key: "joy", label: "Gioia", vec: [1, 0, 0, 0] },
-  { key: "blend", id: "angoscia", label: "Angoscia", vec: [0, 0, 0.65, 0.65] },
-  { key: "blend", id: "nostalgia", label: "Nostalgia", vec: [0.35, 0, 0.72, 0] },
-  { key: "blend", id: "panico", label: "Panico", vec: [0, 0.60, 0, 0.75] },
+  { key: "neutral", label: ["Neutra", "Neutral"], vec: [0, 0, 0, 0] },
+  { key: "joy", label: ["Gioia", "Joy"], vec: [1, 0, 0, 0] },
+  { key: "sadness", label: ["Tristezza", "Sadness"], vec: [0, 0, 1, 0] },
+  { key: "anger", label: ["Rabbia", "Anger"], vec: [0, 1, 0, 0] },
+  { key: "fear", label: ["Paura", "Fear"], vec: [0, 0, 0, 1] },
+  { key: "blend", id: "angoscia", label: ["Angoscia", "Anguish"], vec: [0, 0, 0.65, 0.65] },
+  { key: "blend", id: "nostalgia", label: ["Nostalgia", "Nostalgia"], vec: [0.35, 0, 0.72, 0] },
+  { key: "blend", id: "panico", label: ["Panico", "Panic"], vec: [0, 0.60, 0, 0.75] },
 ];
-const EMO_NAMES = ["gioia", "rabbia", "tristezza", "paura"];
-
-ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+const EMO_NAMES = () => t(["gioia", "rabbia", "tristezza", "paura"], ["joy", "anger", "sadness", "fear"]);
+const L = (pair) => t(pair[0], pair[1]);
 
 const settings = { speed: 1, pitch: 1, melody: "mean", temperature: 1.15, seed: 0, emotion: [0, 0, 0, 0], intensity: 1.0 };
 let aria = null;
@@ -55,15 +56,31 @@ let wordTimeline = [];    // { el, startSec, endSec }
 let moodVec = [0, 0, 0, 0];
 
 const HERO_MOODS = [
-  { key: "auto", label: "Dal testo", vec: null, title: "Aria capisce l'emozione dalle parole" },
-  { key: "neutral", label: "Neutra", vec: [0, 0, 0, 0] },
-  { key: "joy", label: "Gioia", vec: [1, 0, 0, 0] },
-  { key: "anger", label: "Rabbia", vec: [0, 1, 0, 0] },
-  { key: "sadness", label: "Tristezza", vec: [0, 0, 1, 0] },
-  { key: "fear", label: "Paura", vec: [0, 0, 0, 1] },
+  { key: "auto", label: ["Dal testo", "From the text"], vec: null, title: ["Aria sceglie l’emozione leggendo le parole", "Aria picks the emotion by reading the words"] },
+  { key: "neutral", label: ["Neutra", "Neutral"], vec: [0, 0, 0, 0] },
+  { key: "joy", label: ["Gioia", "Joy"], vec: [1, 0, 0, 0] },
+  { key: "sadness", label: ["Tristezza", "Sadness"], vec: [0, 0, 1, 0] },
+  { key: "anger", label: ["Rabbia", "Anger"], vec: [0, 1, 0, 0] },
+  { key: "fear", label: ["Paura", "Fear"], vec: [0, 0, 0, 1] },
 ];
 
 function isDark() { return document.documentElement.dataset.theme === "dark"; }
+
+let lastStatus = null; // the status line, as a function of the language
+function labelMood(b, m) {
+  b.title = m.title ? L(m.title) : t(`Fai parlare Aria con ${L(m.label).toLowerCase()}`, `Make Aria speak with ${L(m.label).toLowerCase()}`);
+  b.innerHTML = `<span class="sw"></span>${L(m.label)}`;
+}
+function showTiming() {
+  const r = lastResult;
+  if (!r) return;
+  const seconds = r.wave.length / r.sr, rtf = (seconds * 1000) / Math.max(1, r.ms.total);
+  const melTag = settings.melody === "painter" ? t(" · melodia disegnata", " · drawn melody") : "";
+  const emoTag = r.emotionInfo
+    ? ` · ${emotionMode === "auto" ? describeReading(r.emotionInfo) : describeEmotionVector(r.emotionInfo.vector)}`
+    : "";
+  $("timing").textContent = `${num(seconds, 1)} s ${t("in", "in")} ${Math.round(r.ms.total)} ms · ${rtf.toFixed(0)}× ${t("tempo reale", "real time")}${emoTag}${melTag}`;
+}
 
 function setMood(vec) {
   moodVec = vec ? vec.slice() : [0, 0, 0, 0];
@@ -90,6 +107,7 @@ function applyTheme(theme) {
   try { localStorage.setItem("aria-theme", theme); } catch {}
   emoMesh?.draw();
   story?.theme();
+  if (typeof heroViz !== "undefined") heroViz.request();
   if (typeof wind !== "undefined") {
     document.documentElement.style.setProperty("--mood", moodRGB(moodVec, theme === "dark"));
     for (const b of document.querySelectorAll("#moods button")) {
@@ -251,17 +269,18 @@ $("std-melody").onclick = () => {
 
 function describeEmotionVector(vec) {
   const active = vec
-    .map((v, i) => ({ name: EMO_NAMES[i], v }))
+    .map((v, i) => ({ name: EMO_NAMES()[i], v }))
     .filter((x) => x.v >= 0.05)
     .sort((a, b) => b.v - a.v);
-  if (!active.length) return "neutro";
+  if (!active.length) return t("neutra", "neutral");
   return active.map((x) => `${x.name} ${Math.round(x.v * 100)}%`).join(" + ");
 }
 
 // In automatic mode: what the word reader saw in the (last) sentence, neutral included.
 function describeReading(info) {
   if (info.reader !== "words" || !info.probs) return describeEmotionVector(info.vector);
-  const names = { neutral: "neutro", joy: "gioia", anger: "rabbia", sadness: "tristezza", fear: "paura" };
+  const names = t({ neutral: "neutra", joy: "gioia", anger: "rabbia", sadness: "tristezza", fear: "paura" },
+    { neutral: "neutral", joy: "joy", anger: "anger", sadness: "sadness", fear: "fear" });
   return Object.entries(info.probs)
     .sort((a, b) => b[1] - a[1])
     .filter(([, p], i) => i === 0 || p >= 0.1)
@@ -294,8 +313,8 @@ function syncEmotionUI(vec, { updateMesh = false, source = "refresh" } = {}) {
 
   const label = describeEmotionVector(vec);
   $("emo-detected").textContent = isNeutral
-    ? "Neutro · identità esatta"
-    : `${label}${settings.intensity !== 1 ? ` · CFG ${settings.intensity.toFixed(1)}×` : ""}`;
+    ? t("neutra", "neutral")
+    : `${label}${settings.intensity !== 1 ? ` · ${t("intensità", "strength")} ${num(settings.intensity, 1)}×` : ""}`;
 
   // Light up FiLM badges on Stages 02, 03, 04 when an emotion is modulating the network
   for (const sid of ["film-s2", "film-s3", "film-s4"]) {
@@ -314,8 +333,6 @@ function syncEmotionUI(vec, { updateMesh = false, source = "refresh" } = {}) {
 
 function setupEmotions() {
   if (!aria?.hasFilmEmotions) {
-    $("fact-size").innerHTML = '<span class="dot dot-sky"></span> 5,7M parametri · 23 MB';
-    $("fact-extra").textContent = "Nessun vocoder neurale";
     return;
   }
   const card = $("emotions-card");
@@ -327,11 +344,12 @@ function setupEmotions() {
     onChange: (vec) => syncEmotionUI(vec, { source: "user" }),
     onCommit: (vec) => { syncEmotionUI(vec, { source: "user" }); if (lastResult) speak(); },
   });
+  emoMesh.names = meshNames();
 
   for (const p of EMO_PRESETS) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = p.label;
+    b.textContent = L(p.label);
     b.dataset.emo = p.key;
     b.dataset.vec = p.vec.join(",");
     b.onclick = () => {
@@ -348,9 +366,8 @@ function setupEmotions() {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.key = m.key;
-    b.title = m.title || `Fai parlare Aria con ${m.label.toLowerCase()}`;
     b.style.setProperty("--c", moodRGB(m.vec || [0, 0, 0, 0], isDark()));
-    b.innerHTML = `<span class="sw"></span>${m.label}`;
+    labelMood(b, m);
     b.onclick = () => {
       if (m.key === "auto") {
         emotionMode = "auto";
@@ -384,7 +401,7 @@ function renderEmotionReadout(emotionInfo) {
   if (!emotionInfo) return;
   syncEmotionUI(emotionInfo.vector, { updateMesh: emotionMode === "auto", source: emotionMode === "auto" ? "model" : "refresh" });
   if (emotionMode === "auto" && emotionInfo.reader === "words") {
-    $("emo-detected").textContent = `Letto nelle parole: ${describeReading(emotionInfo)}`;
+    $("emo-detected").textContent = `${t("Letto nelle parole", "Read in the words")}: ${describeReading(emotionInfo)}`;
   }
 }
 
@@ -413,8 +430,9 @@ function selectExample(idx) {
 EXAMPLES.forEach((ex, idx) => {
   const b = document.createElement("button");
   b.type = "button";
-  b.textContent = ex.label;
-  b.title = ex.text;
+  b.innerHTML = `<span class="ex-k"></span><span class="ex-t"></span>`;
+  b.querySelector(".ex-k").textContent = L(ex.label);
+  b.querySelector(".ex-t").textContent = ex.text;
   b.onclick = () => selectExample(idx);
   exampleButtons.push(b);
   $("examples").append(b);
@@ -431,6 +449,43 @@ $("speak").onclick = () => speak();
 $("text").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); speak(); }
 });
+
+// --- Sharing: a link that reopens the page with the same sentence, emotion, speed and pitch -------
+
+function shareLink() {
+  const q = new URLSearchParams();
+  q.set("t", $("text").value.trim());
+  if (emotionMode === "manual") q.set("e", settings.emotion.map((v) => v.toFixed(2)).join(","));
+  if (settings.speed !== 1) q.set("s", String(settings.speed));
+  if (settings.pitch !== 1) q.set("p", String(settings.pitch));
+  return `${location.origin}${location.pathname}#${q.toString()}`;
+}
+
+$("share").onclick = async () => {
+  const url = shareLink(), b = $("share"), label = b.innerHTML;
+  try { await navigator.clipboard.writeText(url); b.textContent = t("✓ Link copiato", "✓ Link copied"); }
+  catch { window.prompt(t("Copia questo link:", "Copy this link:"), url); }
+  b.classList.add("done");
+  setTimeout(() => { b.innerHTML = label; b.classList.remove("done"); }, 2200);
+};
+
+// opened from a shared link: the sentence and the settings come from the address
+function fromLink() {
+  if (!location.hash.includes("t=")) return false;
+  const q = new URLSearchParams(location.hash.slice(1));
+  const text = (q.get("t") || "").slice(0, 600);
+  if (!text.trim()) return false;
+  $("text").value = text;
+  const e = (q.get("e") || "").split(",").map(Number);
+  if (e.length === 4 && e.every((v) => v >= 0 && v <= 1)) { emotionMode = "manual"; settings.emotion = e; }
+  for (const [key, id] of [["s", "speed"], ["p", "pitch"]]) {
+    const v = parseFloat(q.get(key));
+    const inp = $(id);
+    if (v >= parseFloat(inp.min) && v <= parseFloat(inp.max)) { inp.value = String(v); inp.dispatchEvent(new Event("input")); }
+  }
+  return true;
+}
+const sharedLink = fromLink();
 
 // --- Main Speak Action ----------------------------------------------------------------------
 
@@ -449,7 +504,7 @@ async function speak({ autoplay = true } = {}) {
   $("speak").disabled = true;
   $("speak").classList.add("busy");
   $("status").classList.remove("error");
-  $("status").innerHTML = '<span class="pulse"></span> Aria sta prendendo fiato…';
+  $("status").innerHTML = `<span class="pulse"></span> ${t("Aria sta prendendo fiato…", "Aria is taking a breath…")}`;
   await new Promise((r) => setTimeout(r, 30)); // let the page show it before the synthesis takes the CPU
 
   try {
@@ -475,15 +530,16 @@ async function speak({ autoplay = true } = {}) {
     }
     $("download").classList.remove("hidden");
     $("download").href = stemUrls.full;
+    $("share").classList.remove("hidden");
 
     const seconds = r.wave.length / r.sr;
     const rtf = (seconds * 1000) / Math.max(1, r.ms.total);
-    const melTag = settings.melody === "painter" ? " · melodia disegnata" : "";
-    const emoTag = r.emotionInfo
-      ? ` · ${emotionMode === "auto" ? describeReading(r.emotionInfo) : describeEmotionVector(r.emotionInfo.vector)}`
-      : "";
-    $("timing").textContent = `${seconds.toFixed(1)}s in ${Math.round(r.ms.total)} ms · ${rtf.toFixed(0)}× tempo reale${emoTag}${melTag}`;
-    if (autoplay) $("status").textContent = `${seconds.toFixed(1)} s di voce in ${(r.ms.total / 1000).toFixed(1)} s · ${rtf.toFixed(0)}× il tempo reale · tutto nel tuo browser`;
+    showTiming();
+    if (autoplay) {
+      lastStatus = () => t(`${num(seconds, 1)} s di voce in ${num(r.ms.total / 1000, 1)} s · ${rtf.toFixed(0)}× il tempo reale · tutto nel tuo browser`,
+        `${num(seconds, 1)} s of voice in ${num(r.ms.total / 1000, 1)} s · ${rtf.toFixed(0)}× real time · all in your browser`);
+      $("status").textContent = lastStatus();
+    }
     const rtfStat = $("stat-rtf");
     if (rtfStat) { rtfStat.dataset.count = String(Math.round(rtf)); rtfStat.textContent = String(Math.round(rtf)); }
 
@@ -493,7 +549,7 @@ async function speak({ autoplay = true } = {}) {
       await player.play().catch(() => {});
     }
   } catch (e) {
-    $("status").textContent = `Errore: ${e.message}`;
+    $("status").textContent = `${t("Errore", "Error")}: ${e.message}`;
     $("status").classList.add("error");
     console.error(e);
   } finally {
@@ -560,11 +616,11 @@ function prepareHero(r, { words: showWords = true } = {}) {
 // --- The story's last chapter: the same sentence with five emotions ----------------------------
 
 const EMO_VERSIONS = [
-  { key: "neutral", label: "Neutra", vec: [0, 0, 0, 0] },
-  { key: "joy", label: "Gioia", vec: [1, 0, 0, 0] },
-  { key: "anger", label: "Rabbia", vec: [0, 1, 0, 0] },
-  { key: "sadness", label: "Tristezza", vec: [0, 0, 1, 0] },
-  { key: "fear", label: "Paura", vec: [0, 0, 0, 1] },
+  { key: "neutral", label: ["Neutra", "Neutral"], vec: [0, 0, 0, 0] },
+  { key: "joy", label: ["Gioia", "Joy"], vec: [1, 0, 0, 0] },
+  { key: "sadness", label: ["Tristezza", "Sadness"], vec: [0, 0, 1, 0] },
+  { key: "anger", label: ["Rabbia", "Anger"], vec: [0, 1, 0, 0] },
+  { key: "fear", label: ["Paura", "Fear"], vec: [0, 0, 0, 1] },
 ];
 const versionAudio = new Audio();
 let versionUrls = [];
@@ -594,7 +650,7 @@ async function computeEmotions() {
       busy = false;
       const url = URL.createObjectURL(wavBlob(r.wave, r.sr));
       versionUrls.push(url);
-      versions.push({ key: v.key, label: v.label, f0: r.f0, voiced: r.voiced, seconds: r.wave.length / r.sr, url });
+      versions.push({ key: v.key, labels: v.label, label: L(v.label), f0: r.f0, voiced: r.voiced, seconds: r.wave.length / r.sr, url });
       await new Promise((ok) => setTimeout(ok, 0));
     }
     story.setEmotions({ text, versions, playing: null });
@@ -644,7 +700,7 @@ function countUp(el) {
   const t0 = performance.now(), dur = 1400;
   const tick = (now) => {
     const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    el.textContent = (target * e).toFixed(dec).replace(".", ",");
+    el.textContent = num(target * e, dec);
     if (k < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -665,15 +721,53 @@ document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
 (async () => {
   try {
     const t0 = performance.now();
-    aria = await Aria.load("model/");
+    aria = await AriaClient.load("model/");
     setupEmotions();
     const sec = ((performance.now() - t0) / 1000).toFixed(1);
-    $("status").textContent = `Pronta in ${sec} s · tutto gira localmente nel browser`;
+    lastStatus = () => t(`Pronta in ${num(parseFloat(sec), 1)} s · tutto gira nel tuo browser`, `Ready in ${sec} s · everything runs in your browser`);
+    $("status").textContent = lastStatus();
     $("speak").disabled = false;
-    speak({ autoplay: false }); // fills the story below with the default sentence, silently
+    if (sharedLink && emotionMode === "manual") syncEmotionUI(settings.emotion, { updateMesh: true });
+    await speak({ autoplay: false }); // fills the story below with the sentence, silently
+    if (sharedLink) {
+      lastStatus = () => t("Una frase condivisa con te: premi ▶ per ascoltarla", "A sentence shared with you: press ▶ to hear it");
+      $("status").textContent = lastStatus();
+    }
   } catch (e) {
-    $("status").textContent = `Impossibile caricare Aria: ${e.message}`;
+    $("status").textContent = `${t("Impossibile caricare Aria", "Could not load Aria")}: ${e.message}`;
     $("status").classList.add("error");
     console.error(e);
   }
 })();
+
+// --- The language switch: the page's own words change, Aria keeps speaking Italian ---------------
+
+function meshNames() {
+  return t({ panic: "panico", fury: "foga", anguish: "angoscia", nostalgia: "nostalgia", anger: "rabbia", sadness: "tristezza", fear: "paura", joy: "gioia" },
+    { panic: "panic", fury: "fury", anguish: "anguish", nostalgia: "nostalgia", anger: "anger", sadness: "sadness", fear: "fear", joy: "joy" });
+}
+
+function relabel() {
+  exampleButtons.forEach((b, i) => { b.querySelector(".ex-k").textContent = L(EXAMPLES[i].label); });
+  for (const b of $("emo-pills").querySelectorAll("button")) {
+    const p = EMO_PRESETS.find((x) => x.vec.join(",") === b.dataset.vec);
+    if (p) b.textContent = L(p.label);
+  }
+  for (const b of $("moods").querySelectorAll("button")) labelMood(b, HERO_MOODS.find((x) => x.key === b.dataset.key));
+  if (story.emotions && story.emotions !== "loading") {
+    story.emotions.versions.forEach((v) => { v.label = L(v.labels); });
+    $("emo-plays").querySelectorAll("button").forEach((b, i) => { b.innerHTML = `<span class="sw"></span>${story.emotions.versions[i].label}`; });
+  }
+  if (emoMesh) { emoMesh.names = meshNames(); emoMesh.draw(); }
+  if (lastStatus) $("status").textContent = lastStatus();
+  if (aria?.hasFilmEmotions) {
+    syncEmotionUI(settings.emotion);
+    if (lastResult && emotionMode === "auto") renderEmotionReadout(lastResult.emotionInfo);
+  }
+  showTiming();
+  document.querySelectorAll(".finale .stat-num").forEach((el) => { el.textContent = num(parseFloat(el.dataset.count || "0"), parseInt(el.dataset.decimals || "0", 10)); });
+  story.relabel();
+}
+
+$("lang-toggle").onclick = () => setLang(lang === "it" ? "en" : "it");
+onLang(relabel);

@@ -52,7 +52,8 @@ export class HeroWaveform {
     this.playing = false;
     this.phase = 0;
     bindScrub(canvas, () => Boolean(this.bins), onSeek);
-    this._loop();
+    window.addEventListener("resize", () => this.request());
+    this.request();
   }
 
   setWave(wave) {
@@ -75,17 +76,20 @@ export class HeroWaveform {
     for (let i = 0; i < B; i++) out[i] = Math.min(1, out[i] / maxV);
     this.bins = out;
     this.progress = 0;
+    this.request();
   }
 
   setProgress(p, playing = false) {
     this.progress = Math.max(0, Math.min(1, p));
     this.playing = playing;
+    this.request();
   }
 
-  _loop() {
-    this.phase += this.playing ? 0.05 : 0.015;
-    this._draw();
-    requestAnimationFrame(() => this._loop());
+  // drawn only when something changes (not 60 times a second while idle)
+  request() {
+    if (this.pending) return;
+    this.pending = true;
+    requestAnimationFrame(() => { this.pending = false; this._draw(); });
   }
 
   _draw() {
@@ -97,31 +101,14 @@ export class HeroWaveform {
 
     const dark = isDark();
     const midY = h * 0.5;
-    ctx.strokeStyle = dark ? "rgba(148,197,255,0.08)" : "rgba(14,116,184,0.08)";
+    ctx.strokeStyle = dark ? "rgba(236,235,230,0.14)" : "rgba(28,27,25,0.12)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, midY);
     ctx.lineTo(w, midY);
     ctx.stroke();
 
-    if (!this.bins) {
-      const ribbons = [
-        { c: dark ? "rgba(56,189,248,0.45)" : "rgba(14,165,233,0.42)", a: 12, f: 2.0, s: 1.0, lw: 2 },
-        { c: dark ? "rgba(129,140,248,0.26)" : "rgba(99,102,241,0.24)", a: 9, f: 3.1, s: -0.7, lw: 1.5 },
-        { c: dark ? "rgba(103,232,249,0.20)" : "rgba(6,182,212,0.22)", a: 15, f: 1.4, s: 0.55, lw: 1.3 },
-      ];
-      for (const r of ribbons) {
-        ctx.strokeStyle = r.c;
-        ctx.lineWidth = r.lw;
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 4) {
-          const u = x / w;
-          const y = midY + Math.sin(u * Math.PI * 2 * r.f + this.phase * r.s) * r.a * Math.sin(u * Math.PI);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
+    if (!this.bins) {  // nothing said yet: a quiet baseline
       ctx.restore();
       return;
     }
@@ -129,8 +116,8 @@ export class HeroWaveform {
     const playX = this.progress * w;
     const B = this.bins.length;
     const barW = w / B;
-    const pastColor = dark ? "rgba(56, 189, 248, 0.90)" : "rgba(2, 132, 199, 0.85)";
-    const futureColor = dark ? "rgba(125, 211, 252, 0.22)" : "rgba(14, 165, 233, 0.22)";
+    const pastColor = dark ? "rgba(236, 235, 230, 0.88)" : "rgba(28, 27, 25, 0.82)";
+    const futureColor = dark ? "rgba(236, 235, 230, 0.22)" : "rgba(28, 27, 25, 0.18)";
 
     for (let i = 0; i < B; i++) {
       const x = i * barW;
@@ -142,7 +129,7 @@ export class HeroWaveform {
     }
 
     if (this.progress > 0 || this.playing) {
-      ctx.strokeStyle = dark ? "#7dd3fc" : "#0284c7";
+      ctx.strokeStyle = dark ? "#9dbbe0" : "#1d3a5f";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(playX, 6);
@@ -525,136 +512,70 @@ export class EmotionMesh {
     const cx = size / 2, cy = size / 2;
     const R = size / 2 - 26;
 
-    // Soft atmospheric 4-pole color mesh clipped to disc
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.clip();
-
-    ctx.fillStyle = dark ? "rgba(12, 22, 40, 0.9)" : "rgba(246, 250, 255, 0.95)";
-    ctx.fillRect(0, 0, size, size);
-
-    const poles = [
-      { px: cx, py: cy - R, rgb: "239, 68, 68" },   // Rabbia (top)
-      { px: cx + R, py: cy, rgb: "245, 158, 11" },  // Gioia (right)
-      { px: cx, py: cy + R, rgb: "59, 130, 246" },  // Tristezza (bottom)
-      { px: cx - R, py: cy, rgb: "139, 92, 246" },  // Paura (left)
-    ];
-    for (const p of poles) {
-      const g = ctx.createRadialGradient(p.px, p.py, 2, p.px, p.py, R * 1.15);
-      g.addColorStop(0, `rgba(${p.rgb}, ${dark ? 0.34 : 0.25})`);
-      g.addColorStop(0.55, `rgba(${p.rgb}, ${dark ? 0.10 : 0.08})`);
-      g.addColorStop(1, `rgba(${p.rgb}, 0)`);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, size, size);
-    }
-
-    // Concentric rings
-    ctx.strokeStyle = dark ? "rgba(148,197,255,0.14)" : "rgba(15,48,87,0.10)";
+    // the disc: rings and axes in hairlines; the four emotions at the four ends (flat, no glow)
+    const ink = dark ? "236, 235, 230" : "28, 27, 25";
+    const COL = dark
+      ? { joy: "231, 102, 36", anger: "235, 98, 99", sadness: "51, 140, 237", fear: "152, 135, 239" }
+      : { joy: "244, 114, 48", anger: "236, 70, 71", sadness: "37, 125, 224", fear: "106, 76, 226" };
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--surface").trim() || (dark ? "#1c1c1a" : "#fffdf9");
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(${ink}, 0.10)`;
     ctx.lineWidth = 1;
-    for (const frac of [0.33, 0.66, 1.0]) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * frac, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Cardinal & subtle diagonal mesh lines
+    for (const frac of [0.33, 0.66]) { ctx.beginPath(); ctx.arc(cx, cy, R * frac, 0, Math.PI * 2); ctx.stroke(); }
     ctx.beginPath();
     ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
     ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
     ctx.stroke();
-
-    ctx.strokeStyle = dark ? "rgba(148,197,255,0.07)" : "rgba(15,48,87,0.05)";
-    const d = R * Math.SQRT1_2;
-    ctx.beginPath();
-    ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d);
-    ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d);
-    ctx.stroke();
-
-    // Subtle quadrant blend hints inside the disc
+    ctx.strokeStyle = `rgba(${ink}, 0.30)`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    // the mixtures in the four quadrants
     ctx.font = '500 9.5px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillStyle = dark ? "rgba(180,205,235,0.42)" : "rgba(65,85,110,0.46)";
+    ctx.fillStyle = `rgba(${ink}, 0.45)`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const q = R * 0.56;
-    ctx.fillText("panico", cx - q * 0.78, cy - q * 0.78);
-    ctx.fillText("foga", cx + q * 0.78, cy - q * 0.78);
-    ctx.fillText("angoscia", cx - q * 0.78, cy + q * 0.78);
-    ctx.fillText("nostalgia", cx + q * 0.78, cy + q * 0.78);
-    ctx.restore();
-
-    // Outer disc border
-    ctx.strokeStyle = dark ? "rgba(125,211,252,0.28)" : "rgba(14,116,184,0.22)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Pole labels outside the disc
-    ctx.font = '700 10.5px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = dark ? "#fca5a5" : "#b91c1c";
-    ctx.fillText("RABBIA", cx, cy - R - 13);
-    ctx.fillStyle = dark ? "#93c5fd" : "#1d4ed8";
-    ctx.fillText("TRISTEZZA", cx, cy + R + 13);
-    ctx.save();
-    ctx.fillStyle = dark ? "#c4b5fd" : "#6d28d9";
-    ctx.translate(cx - R - 13, cy);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText("PAURA", 0, 0);
-    ctx.restore();
-    ctx.save();
-    ctx.fillStyle = dark ? "#fcd34d" : "#b45309";
-    ctx.translate(cx + R + 13, cy);
-    ctx.rotate(Math.PI / 2);
-    ctx.fillText("GIOIA", 0, 0);
-    ctx.restore();
-
-    // Center neutral anchor dot
-    ctx.fillStyle = dark ? "rgba(148,197,255,0.45)" : "rgba(15,48,87,0.25)";
-    ctx.beginPath();
-    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Active orb position & blended color
+    const names = this.names || { panic: "panico", fury: "foga", anguish: "angoscia", nostalgia: "nostalgia",
+      anger: "rabbia", sadness: "tristezza", fear: "paura", joy: "gioia" };
+    ctx.fillText(names.panic, cx - q * 0.78, cy - q * 0.78);
+    ctx.fillText(names.fury, cx + q * 0.78, cy - q * 0.78);
+    ctx.fillText(names.anguish, cx - q * 0.78, cy + q * 0.78);
+    ctx.fillText(names.nostalgia, cx + q * 0.78, cy + q * 0.78);
+    // the four ends: a coloured tick on the rim and the name in ink
+    const ends = [["anger", cx, cy - R, 0], ["sadness", cx, cy + R, 0], ["fear", cx - R, cy, -Math.PI / 2], ["joy", cx + R, cy, Math.PI / 2]];
+    ctx.font = '600 10.5px "Plus Jakarta Sans", system-ui, sans-serif';
+    for (const [key, x, y, rot] of ends) {
+      ctx.fillStyle = `rgb(${COL[key]})`;
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      const off = 14, dx = x === cx ? 0 : Math.sign(x - cx) * off, dy = y === cy ? 0 : Math.sign(y - cy) * off;
+      ctx.translate(x + dx, y + dy);
+      ctx.rotate(rot);
+      ctx.fillStyle = `rgb(${ink})`;
+      ctx.fillText(names[key].toUpperCase(), 0, 0);
+      ctx.restore();
+    }
+    ctx.fillStyle = `rgba(${ink}, 0.35)`;
+    ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+    // the point and its colour: the mixture of the four
     const ox = cx + this.x * R;
     const oy = cy - this.y * R;
     const [j, a, s, f] = this.getVector();
     const sum = j + a + s + f;
-    let cr = 2, cg = 132, cb = 199;
+    let rgb = dark ? [160, 171, 186] : [86, 98, 115];
     if (sum > 0.01) {
-      cr = Math.round((j * 245 + a * 239 + s * 59 + f * 139) / sum);
-      cg = Math.round((j * 158 + a * 68 + s * 130 + f * 92) / sum);
-      cb = Math.round((j * 11 + a * 68 + s * 246 + f * 246) / sum);
+      const parts = [[j, COL.joy], [a, COL.anger], [s, COL.sadness], [f, COL.fear]].map(([w, c]) => [w, c.split(",").map(Number)]);
+      rgb = [0, 1, 2].map((ch) => Math.round(parts.reduce((acc, [w, c]) => acc + w * c[ch], 0) / sum));
     }
-
-    // Tether line from center
     if (sum > 0.01) {
-      ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.65)`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(ox, oy);
-      ctx.stroke();
+      ctx.strokeStyle = `rgba(${rgb.join(",")}, 0.7)`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ox, oy); ctx.stroke();
     }
-
-    // Soft halo around orb
-    const halo = ctx.createRadialGradient(ox, oy, 2, ox, oy, this.dragging ? 24 : 18);
-    halo.addColorStop(0, `rgba(${cr},${cg},${cb},0.48)`);
-    halo.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(ox, oy, this.dragging ? 24 : 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Crisp luminous puck
-    ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
-    ctx.beginPath();
-    ctx.arc(ox, oy, this.dragging ? 8.5 : 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2.2;
+    ctx.fillStyle = `rgb(${rgb.join(",")})`;
+    ctx.beginPath(); ctx.arc(ox, oy, this.dragging ? 8.5 : 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = dark ? "#151514" : "#ffffff";
+    ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.restore();

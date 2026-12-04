@@ -50,11 +50,11 @@ function noise3(x, y, z) {
 // colour: [light theme, dark theme] · speed · curl: how much the air swirls · lift: up (-) / down (+)
 // · jitter: trembling · fade: shorter (higher) or longer (lower) trails
 const MOODS = {
-  neutral: { light: [2, 132, 199], dark: [125, 211, 252], speed: 1.0, curl: 0.55, lift: 0.0, jitter: 0.0, fade: 0.05 },
-  joy: { light: [217, 119, 6], dark: [252, 196, 80], speed: 1.75, curl: 0.85, lift: -0.5, jitter: 0.04, fade: 0.06 },
-  anger: { light: [220, 38, 38], dark: [255, 96, 86], speed: 2.5, curl: 1.45, lift: 0.0, jitter: 0.32, fade: 0.09 },
-  sadness: { light: [67, 56, 202], dark: [139, 150, 255], speed: 0.42, curl: 0.28, lift: 0.42, jitter: 0.0, fade: 0.025 },
-  fear: { light: [147, 51, 234], dark: [200, 150, 255], speed: 1.3, curl: 0.95, lift: -0.12, jitter: 0.62, fade: 0.07 },
+  neutral: { light: [86, 98, 115], dark: [160, 171, 186], speed: 1.0, curl: 0.55, lift: 0.0, jitter: 0.0, fade: 0.05 },
+  joy: { light: [244, 114, 48], dark: [231, 102, 36], speed: 1.75, curl: 0.85, lift: -0.5, jitter: 0.04, fade: 0.06 },
+  anger: { light: [236, 70, 71], dark: [235, 98, 99], speed: 2.5, curl: 1.45, lift: 0.0, jitter: 0.32, fade: 0.09 },
+  sadness: { light: [37, 125, 224], dark: [51, 140, 237], speed: 0.42, curl: 0.28, lift: 0.42, jitter: 0.0, fade: 0.025 },
+  fear: { light: [106, 76, 226], dark: [152, 135, 239], speed: 1.3, curl: 0.95, lift: -0.12, jitter: 0.62, fade: 0.07 },
 };
 const KEYS = ["neutral", "joy", "anger", "sadness", "fear"];
 const PARAMS = ["speed", "curl", "lift", "jitter", "fade"];

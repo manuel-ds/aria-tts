@@ -9,13 +9,15 @@
 //   source   three oscilloscopes (comb + breath = voice) and the two layers merging
 //   emotions the same sentence with five emotions: five melodies, five lengths
 
+import { lang, t as L } from "./i18n.js?v=1";
+
 const PAUSES = new Set(["|", ",", ";", ":", ".", "!", "?", "…"]);
-export const EMOTION_COLORS = { // [light, dark] as "r, g, b"
-  neutral: ["2, 132, 199", "125, 211, 252"],
-  joy: ["217, 119, 6", "252, 196, 80"],
-  anger: ["220, 38, 38", "255, 96, 86"],
-  sadness: ["67, 56, 202", "139, 150, 255"],
-  fear: ["147, 51, 234", "200, 150, 255"],
+export const EMOTION_COLORS = { // [light, dark] as "r, g, b"; checked for colour-blind readers in this order:
+  neutral: ["86, 98, 115", "160, 171, 186"], //   joy, sadness, anger, fear (neutral is a grey reference)
+  joy: ["244, 114, 48", "231, 102, 36"],
+  sadness: ["37, 125, 224", "51, 140, 237"],
+  anger: ["236, 70, 71", "235, 98, 99"],
+  fear: ["106, 76, 226", "152, 135, 239"],
 };
 const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -54,6 +56,7 @@ export class Story {
       .observe(this.stage);
     this.resize();
     this.onScroll();
+    this.relabel();
   }
 
   theme() {
@@ -96,12 +99,23 @@ export class Story {
       this.scene = scene;
       this.sceneStart = performance.now();
       this.shown = 0;
-      this.label.textContent = `${active.querySelector(".ch-num").textContent} · ${active.querySelector("h3").textContent}`;
+      this.active = active;
+      this.relabel();
       this.stage.dataset.scene = scene;
       this.renderDom();
       if (scene === "emotions" && this.data && !this.emotions) this.onNeedEmotions?.();
     }
     this.progress = p;
+    this.kick();
+  }
+
+  // the stage's caption: the chapter's number and title, in the page's language
+  relabel() {
+    const ch = this.active || this.chapters[0];
+    if (!ch) return;
+    const h3 = ch.querySelector("h3"), title = h3.querySelector(`[data-l="${lang}"]`) || h3;
+    this.label.textContent = `${ch.querySelector(".ch-num").textContent} · ${title.textContent}`;
+    this.renderDom();
     this.kick();
   }
 
@@ -162,12 +176,13 @@ export class Story {
         ipa.append(c);
       });
       if (d.phonemes.length > 110) ipa.append(el("span", "chip pause", "…"));
-      this.dom.append(el("span", "read-tag", "Scritto"), original, el("span", "read-tag", "Detto a parole"), normal,
-        el("span", "read-tag", "Suoni (IPA)"), ipa);
+      this.dom.append(el("span", "read-tag", L("Scritto", "Written")), original, el("span", "read-tag", L("Detto a parole", "Said in words")), normal,
+        el("span", "read-tag", L("Suoni (IPA)", "Sounds (IPA)")), ipa);
     } else if (this.scene === "emotions" && (!this.emotions || this.emotions === "loading")) {
-      this.dom.append(el("p", "stage-wait", d ? "Aria sta dicendo la tua frase in cinque modi…" : "Fai parlare Aria in alto."));
+      this.dom.append(el("p", "stage-wait", d ? L("Aria sta dicendo la tua frase in cinque modi…", "Aria is saying your sentence in five ways…")
+        : L("Fai parlare Aria in alto.", "Make Aria speak at the top.")));
     } else if (!d) {
-      this.dom.append(el("p", "stage-wait", "Un attimo: Aria sta leggendo la frase…"));
+      this.dom.append(el("p", "stage-wait", L("Un attimo: Aria sta leggendo la frase…", "One moment: Aria is reading the sentence…")));
     }
   }
 
@@ -220,17 +235,30 @@ export class Story {
     ctx.moveTo(x, up ? y - 16 : y + 16);
     ctx.lineTo(x, up ? y - 6 : y + 6);
     ctx.stroke();
-    ctx.fillStyle = `rgb(${mood})`;
+    ctx.fillStyle = this.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, tx, y + (up ? 4 : -4));
     ctx.globalAlpha = 1;
   }
 
-  playheadX(x0, x1) {
+  playheadX(x0, x1, viewT = null) {
     const { cur, dur, playing } = this.time;
     if (!dur || (!playing && cur <= 0)) return null;
-    return x0 + (x1 - x0) * clamp01(cur / dur);
+    if (viewT === null) return x0 + (x1 - x0) * clamp01(cur / dur);
+    const f = cur * 100;
+    return f > viewT ? null : x0 + ((x1 - x0) * f) / viewT;
+  }
+
+  // long texts: the time scenes show the first sentence only, so that words and sounds stay readable
+  windowCaption(d, x0, y) {
+    if (!d.windowed) return;
+    const ctx = this.ctx;
+    ctx.fillStyle = this.ink3;
+    ctx.font = "12px 'Plus Jakarta Sans', sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(L("la prima frase", "the first sentence"), x0, y);
   }
 
   axisTime(d, x0, x1, y) {
@@ -238,7 +266,7 @@ export class Story {
     ctx.fillStyle = this.ink3;
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.textAlign = "center";
-    const secs = d.T / 100;
+    const secs = d.viewT / 100;
     const step = secs > 8 ? 2 : secs > 4 ? 1 : 0.5;
     for (let s = 0; s <= secs + 1e-6; s += step) ctx.fillText(`${s.toFixed(step < 1 ? 1 : 0)} s`, x0 + ((x1 - x0) * s) / secs, y);
   }
@@ -250,9 +278,9 @@ export class Story {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (let i = 0; i < d.phonemes.length; i++) {
-      const dur = d.durations[i];
-      if (!dur) continue;
-      const a = d.starts[i] / d.T, b = (d.starts[i] + dur) / d.T;
+      const dur = Math.min(d.durations[i], d.viewT - d.starts[i]);
+      if (dur <= 0) continue;
+      const a = d.starts[i] / d.viewT, b = (d.starts[i] + dur) / d.viewT;
       const grow = ease((sweep - a) * 6 - 0.2 + Math.min(0.2, age * 0.4));
       if (grow <= 0) continue;
       const ph = d.phonemes[i], pause = PAUSES.has(ph), stressed = ph.startsWith("ˈ");
@@ -260,7 +288,7 @@ export class Story {
       const width = Math.max(1, (xb - xa - 2) * grow);
       const height = (pause ? 6 : stressed ? H : H * 0.66) * grow;
       const y = pause ? mid - 3 : mid - height / 2;
-      ctx.fillStyle = pause ? this.line : `rgba(${mood}, ${stressed ? 0.95 : 0.42})`;
+      ctx.fillStyle = pause ? this.line : `rgba(${mood}, ${stressed ? 0.9 : 0.38})`;
       roundRect(ctx, xa + 1, y, width, height, Math.min(8, width / 2));
       ctx.fill();
       if (!pause && xb - xa > 18 && grow > 0.8) {
@@ -272,44 +300,45 @@ export class Story {
     // the words, over the sounds they are made of
     ctx.font = "italic 17px 'Instrument Serif', Georgia, serif";
     ctx.textBaseline = "alphabetic";
-    let lastRight = -Infinity, row = 0;
+    const rowsRight = [-Infinity, -Infinity, -Infinity];
     for (const w of d.words) {
-      const a = w.start / d.T;
+      if (w.start >= d.viewT) break;
+      const a = w.start / d.viewT;
       const alpha = ease((sweep - a) * 5);
       if (alpha <= 0) continue;
-      const cx = x0 + ((x1 - x0) * (w.start + w.end)) / 2 / d.T;
+      const cx = x0 + ((x1 - x0) * (w.start + Math.min(w.end, d.viewT))) / 2 / d.viewT;
       const half = ctx.measureText(w.text).width / 2;
-      row = cx - half < lastRight + 6 ? 1 - row : 0; // alternate rows when words crowd
-      lastRight = Math.max(lastRight, cx + half);
+      const row = rowsRight.findIndex((right) => cx - half > right + 8); // the lowest free row, or none
+      if (row < 0) continue;
+      rowsRight[row] = cx + half;
       ctx.fillStyle = this.ink;
       ctx.globalAlpha = alpha;
-      ctx.fillText(w.text, cx, mid - H / 2 - 20 - row * 22);
+      ctx.fillText(w.text, cx, mid - H / 2 - 20 - row * 21);
       ctx.globalAlpha = 1;
     }
+    this.windowCaption(d, x0, mid - H / 2 - 92);
     ctx.textBaseline = "middle";
     this.axisTime(d, x0, x1, mid + H / 2 + 34);
     // notes: why some bars are long, and where she breathes
     const fade = this.reduced ? 1 : ease((p - 0.8) / 0.2);
-    const at = (i) => x0 + ((x1 - x0) * (d.starts[i] + d.durations[i] / 2)) / d.T;
+    const at = (i) => x0 + ((x1 - x0) * (d.starts[i] + d.durations[i] / 2)) / d.viewT;
     const notes = [];
-    if (d.stressIdx >= 0) notes.push([at(d.stressIdx), "vocale accentata: dura di più"]);
-    if (d.pauseIdx >= 0) notes.push([at(d.pauseIdx), "pausa: qui prende fiato"]);
+    if (d.stressIdx >= 0) notes.push([at(d.stressIdx), L("vocale accentata: dura di più", "stressed vowel: it lasts longer")]);
+    if (d.pauseIdx >= 0) notes.push([at(d.pauseIdx), L("pausa: qui prende fiato", "pause: a breath here")]);
     notes.sort((u, v) => u[0] - v[0]).forEach(([x, text], k) => {
       const crowded = k > 0 && Math.abs(x - notes[k - 1][0]) < 220;
       this.note(x, mid + H / 2 + 70 + (crowded ? 24 : 0), text, fade, { x0, x1 });
     });
-    const x = this.playheadX(x0, x1);
+    const x = this.playheadX(x0, x1, d.viewT);
     if (x !== null) playhead(ctx, x, mid - H / 2 - 16, mid + H / 2 + 16, mood);
   }
 
   drawMelody(d, p) {
     const ctx = this.ctx, mood = this.mood();
     const x0 = 54, x1 = this.w - 24, y0 = this.h * 0.14, y1 = this.h * 0.8;
-    const lo = d.f0Lo, hi = d.f0Hi;
+    const lo = d.f0Lo, hi = d.f0Hi, V = d.viewT;
     const yOf = (hz) => y1 - ((Math.log(hz) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (y1 - y0);
-    // voiced stretches: a soft band
-    ctx.fillStyle = `rgba(${mood}, 0.07)`;
-    for (const [a, b] of d.voicedRuns) ctx.fillRect(x0 + ((x1 - x0) * a) / d.T, y0, ((x1 - x0) * (b - a)) / d.T, y1 - y0);
+    this.windowCaption(d, x0, y0 - 18);
     // Hz grid
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.textAlign = "right";
@@ -322,38 +351,33 @@ export class Story {
       ctx.fillStyle = this.ink3;
       ctx.fillText(`${hz} Hz`, x0 - 8, y);
     }
-    // the melody, drawn up to the scroll progress, like a filament (with two faint echoes)
-    const upto = Math.floor(d.T * p);
-    for (const [off, alpha, width] of [[-7, 0.12, 1], [7, 0.12, 1], [0, 1, 3]]) {
-      ctx.strokeStyle = `rgba(${mood}, ${alpha})`;
-      ctx.lineWidth = width;
-      ctx.shadowColor = `rgba(${mood}, ${alpha * 0.6})`;
-      ctx.shadowBlur = off ? 0 : 12;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      let pen = false;
-      for (let t = 0; t < upto; t++) {
-        if (d.voiced[t] < 0.5) { pen = false; continue; }
-        const x = x0 + ((x1 - x0) * t) / d.T, y = yOf(d.f0[t]) + off * Math.sin(t * 0.08);
-        if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
+    // the melody, drawn up to the scroll progress; it breaks where the vocal folds stop
+    const upto = Math.floor(V * p);
+    ctx.strokeStyle = `rgb(${mood})`;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    let pen = false;
+    for (let f = 0; f < upto; f++) {
+      if (d.voiced[f] < 0.5) { pen = false; continue; }
+      const x = x0 + ((x1 - x0) * f) / V, y = yOf(d.f0[f]);
+      if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
     }
-    ctx.shadowBlur = 0;
+    ctx.stroke();
     // notes: where the vocal folds stop, and the shape of the ending
     const fade = this.reduced ? 1 : ease((p - 0.75) / 0.25);
-    const xt = (t) => x0 + ((x1 - x0) * t) / d.T;
-    if (d.gap) this.note(xt((d.gap[0] + d.gap[1]) / 2), y1 - 14, "corde ferme: consonante o pausa", fade, { up: false, x0, x1 });
-    const last = d.voicedRuns[d.voicedRuns.length - 1];
-    if (d.question && last) {
-      this.note(xt(last[1] - 3), y0 + 4, "una domanda: la voce sale alla fine", fade, { up: false, x0, x1 });
-    } else {
-      let top = 0;
-      for (let t = 0; t < d.T; t++) if (d.voiced[t] > 0.5 && d.f0[t] > d.f0[top]) top = t;
-      this.note(xt(top), yOf(d.f0[top]) - 22, "il punto più acuto: un accento", fade, { up: false, x0, x1 });
+    const xt = (f) => x0 + ((x1 - x0) * f) / V;
+    if (d.gap) this.note(xt((d.gap[0] + d.gap[1]) / 2), y1 - 14, L("corde ferme: consonante o pausa", "folds at rest: a consonant or a pause"), fade, { up: false, x0, x1 });
+    const runs = d.voicedRuns.filter((r) => r[0] < V);
+    const last = runs[runs.length - 1];
+    if (d.question && last && !d.windowed) {
+      this.note(xt(Math.min(V, last[1]) - 3), y0 + 4, L("una domanda: la voce sale alla fine", "a question: the voice rises at the end"), fade, { up: false, x0, x1 });
+    } else if (d.accentFrame >= 0) {
+      this.note(xt(d.accentFrame), yOf(d.f0[d.accentFrame]) - 22, L("un accento: la voce sale", "a stress: the voice goes up"), fade, { up: false, x0, x1 });
     }
     this.axisTime(d, x0, x1, y1 + 26);
-    const x = this.playheadX(x0, x1);
+    const x = this.playheadX(x0, x1, V);
     if (x !== null) {
       playhead(ctx, x, y0, y1, mood);
       const t = Math.min(d.T - 1, Math.floor(this.time.cur * 100));
@@ -375,11 +399,12 @@ export class Story {
     const small = this.h < 520;
     const x0 = small ? 22 : 40, x1 = this.w - (small ? 22 : 34);
     const y0 = this.h * (small ? 0.2 : 0.2), y1 = this.h * (small ? 0.5 : 0.54);
-    const live = this.time.playing || this.time.cur > 0;
+    const live = this.time.playing; // paused or stopped: the scroll decides (a paused pause would show nothing)
     let t = Math.min(d.T - 1, Math.max(0, Math.floor(live ? this.time.cur * 100 : p * (d.T - 1))));
     if (!live) t = d.nearestSound(t); // scrolling onto a pause: show the nearest sound instead
     const voiced = d.voiced[t] > 0.5;
-    const curve = d.envAt(t);
+    const silent = PAUSES.has(d.phonemes[d.phonemeAtFrame[t]] || "|");
+    const curve = silent ? null : d.envAt(t);
     const color = voiced ? mood : grey;
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.fillStyle = this.ink3;
@@ -389,25 +414,25 @@ export class Story {
     ctx.strokeStyle = this.line;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
-    const X = (i) => x0 + ((x1 - x0) * i) / (curve.length - 1), Y = (v) => y1 - v * (y1 - y0);
-    const grad = ctx.createLinearGradient(0, y0, 0, y1);
-    grad.addColorStop(0, `rgba(${color}, 0.42)`);
-    grad.addColorStop(1, `rgba(${color}, 0.03)`);
-    ctx.beginPath();
-    ctx.moveTo(x0, y1);
-    curve.forEach((v, i) => ctx.lineTo(X(i), Y(v)));
-    ctx.lineTo(x1, y1);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.beginPath();
-    curve.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
-    ctx.strokeStyle = `rgb(${color})`;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+    if (curve) {
+      const X = (i) => x0 + ((x1 - x0) * i) / (curve.length - 1), Y = (v) => y1 - v * (y1 - y0);
+      ctx.beginPath();
+      ctx.moveTo(x0, y1);
+      curve.forEach((v, i) => ctx.lineTo(X(i), Y(v)));
+      ctx.lineTo(x1, y1);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${color}, 0.12)`;
+      ctx.fill();
+      ctx.beginPath();
+      curve.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
+      ctx.strokeStyle = `rgb(${color})`;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
     // which sound, in which word
     const k = d.phonemeAtFrame[t], ph = d.phonemes[k] || "|";
-    const shown = PAUSES.has(ph) ? "pausa" : `/${ph.replace("ˈ", "").replace("ː", "")}/`;
+    const shown = PAUSES.has(ph) ? L("pausa", "pause") : `/${ph.replace("ˈ", "").replace("ː", "")}/`;
     const word = d.wordAtFrame(t);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -417,8 +442,10 @@ export class Story {
     const wShown = ctx.measureText(shown).width;
     ctx.font = `${small ? 12 : 13}px 'Plus Jakarta Sans', sans-serif`;
     ctx.fillStyle = this.ink3;
-    const note = small ? (voiced ? "corde accese" : PAUSES.has(ph) ? "silenzio" : "solo soffio")
-      : voiced ? "corde accese: la bocca fa risuonare il ronzio" : PAUSES.has(ph) ? "silenzio" : "corde ferme: solo soffio";
+    const note = silent ? L("silenzio: niente da filtrare", "silence: nothing to filter")
+      : small ? (voiced ? L("corde accese", "folds vibrating") : L("solo soffio", "breath only"))
+      : voiced ? L("corde accese: la bocca fa risuonare il ronzio", "folds vibrating: the mouth shapes the buzz")
+      : L("corde ferme: solo soffio", "folds at rest: breath only");
     ctx.fillText(word ? `«${word}» · ${note}` : note, x0 + wShown + 12, y0 - 26);
     // the vowels' fingerprints: same sentence, average filter of each vowel
     const prints = d.vowelPrints, n = prints.length;
@@ -441,7 +468,7 @@ export class Story {
       if (!small) {
         ctx.font = "11.5px 'Plus Jakarta Sans', sans-serif";
         ctx.fillStyle = this.ink3;
-        ctx.fillText(pr.hint, cx0 + 10, gy0 + 52);
+        ctx.fillText(L(pr.hint[0], pr.hint[1]), cx0 + 10, gy0 + 52);
       }
       const my0 = gy0 + (small ? 34 : 62), my1 = gy1 - 10, mx0 = cx0 + 8, mx1 = cx0 + cw - 8;
       ctx.beginPath();
@@ -461,16 +488,17 @@ export class Story {
     const grey = this.dark ? "190, 200, 215" : "110, 122, 140";
     const small = this.h < 520;
     const x0 = small ? 16 : 26, x1 = this.w - (small ? 16 : 26);
-    const live = this.time.playing || this.time.cur > 0;
+    const live = this.time.playing; // paused or stopped: the scroll decides (a paused pause would show nothing)
     // 1. three oscilloscopes: 30 ms of the comb, the breath and the voice, at the playhead (or at
     //    the scroll position). Same scale for all three: in a vowel the breath is small, in an «s» big.
-    const sec = live ? this.time.cur : Math.min(d.T / 100, 0.15 + p * (d.T / 100 - 0.3));
+    const sec = live ? this.time.cur : d.showFrame / 100;
     const c = Math.floor(sec * d.sr), half = Math.floor(0.015 * d.sr);
     const sign = small ? 18 : 30, pw = (x1 - x0 - 2 * sign) / 3;
     const py0 = this.h * 0.1, py1 = this.h * (small ? 0.43 : 0.47), pmid = (py0 + py1) / 2 + 8, pamp = ((py1 - py0) / 2) * 0.72;
     let zooms = 1;
-    const panels = [[d.comb, mood, "corde vocali", "un ronzio regolare"], [d.noise, grey, "respiro", "un soffio caotico"],
-      [d.wave, mood, "la voce", "la somma dei due"]];
+    const panels = [[d.comb, mood, L("corde vocali", "vocal folds"), L("un ronzio regolare", "a regular buzz")],
+      [d.noise, grey, L("respiro", "breath"), L("un soffio caotico", "a chaotic hiss")],
+      [d.wave, mood, L("la voce", "the voice"), L("la somma dei due", "the sum of the two")]];
     panels.forEach(([sig, color, title, sub], k) => {
       const px0 = x0 + k * (pw + sign);
       ctx.fillStyle = `rgba(${color}, 0.06)`;
@@ -511,7 +539,7 @@ export class Story {
       if (k === 1 && zooms > 1) {
         ctx.fillStyle = this.ink3;
         ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
-        ctx.fillText(`ingrandito ×${zooms}`, px0 + 10, py1 - 12);
+        ctx.fillText(L(`ingrandito ×${zooms}`, `zoomed ×${zooms}`), px0 + 10, py1 - 12);
       }
       if (k < 2) {
         ctx.textAlign = "center";
@@ -523,7 +551,7 @@ export class Story {
     ctx.textAlign = "left";
     ctx.fillStyle = this.ink3;
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
-    ctx.fillText(`30 ms a ${sec.toFixed(2).replace(".", ",")} s`, x0, py1 + 18);
+    ctx.fillText(L(`30 ms a ${sec.toFixed(2).replace(".", ",")} s`, `30 ms at ${sec.toFixed(2)} s`), x0, py1 + 18);
     // 2. the whole sentence: the comb and the breath slide into the voice, with the scroll or,
     //    when ▶ is pressed, by themselves
     const playMerge = this.time.playing && this.playStart ? ease((performance.now() - this.playStart) / 1500) : 0;
@@ -549,69 +577,78 @@ export class Story {
         ctx.globalAlpha = 1;
       }
     };
-    lane(d.combEnv, yComb + (yVoice - yComb) * merge, mood, 0.6 * (1 - merge), "corde vocali");
-    lane(d.noiseEnv, yNoise + (yVoice - yNoise) * merge, grey, 0.55 * (1 - merge), "respiro");
-    if (merge > 0) lane(d.waveEnv, yVoice, mood, 0.85 * merge, "la voce");
+    lane(d.combEnv, yComb + (yVoice - yComb) * merge, mood, 0.6 * (1 - merge), L("corde vocali", "vocal folds"));
+    lane(d.noiseEnv, yNoise + (yVoice - yNoise) * merge, grey, 0.55 * (1 - merge), L("respiro", "breath"));
+    if (merge > 0) lane(d.waveEnv, yVoice, mood, 0.85 * merge, L("la voce", "the voice"));
     const x = this.playheadX(lx, x1);
     if (x !== null) playhead(ctx, x, oy0 - 6, oy1 + 6, mood);
   }
 
   drawEmotions(p) {
+    // five rows, one per emotion: its melody in colour over the neutral one in grey, the same time
+    // and pitch scales for all; the row ends where that reading ends (sadness is longer)
     const e = this.emotions;
     if (!e || e === "loading") return;
-    const ctx = this.ctx;
-    const rowH = this.h < 520 ? 19 : 24;
-    const x0 = 54, x1 = this.w - 24, y0 = this.h * 0.1, y1 = this.h - 58 - e.versions.length * rowH - 22;
+    const ctx = this.ctx, small = this.h < 520;
+    const lx = small ? 12 : 24, x0 = small ? 92 : 128, x1 = this.w - (small ? 12 : 24);
+    const y0 = this.h * 0.08, y1 = this.h - (small ? 70 : 84), rowH = (y1 - y0) / e.versions.length;
     const maxSec = Math.max(...e.versions.map((v) => v.seconds));
-    const all = e.versions.flatMap((v) => v.f0.filter((f, t) => v.voiced[t] > 0.5));
-    const lo = Math.max(60, Math.min(...all) * 0.92), hi = Math.max(...all) * 1.05;
-    const yOf = (hz) => y1 - ((Math.log(hz) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (y1 - y0);
-    ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    for (const hz of niceTicks(lo, hi)) {
-      ctx.strokeStyle = this.line;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x0, yOf(hz)); ctx.lineTo(x1, yOf(hz)); ctx.stroke();
-      ctx.fillStyle = this.ink3;
-      ctx.fillText(`${hz} Hz`, x0 - 8, yOf(hz));
-    }
-    e.versions.forEach((v, k) => {
-      const color = EMOTION_COLORS[v.key][this.dark ? 1 : 0];
-      const local = ease((p - k * 0.1) / 0.5);
-      if (local <= 0) return;
-      const upto = Math.floor(v.f0.length * local);
-      const active = e.playing === v.key;
-      ctx.strokeStyle = `rgba(${color}, ${active ? 1 : e.playing ? 0.25 : 0.9})`;
-      ctx.lineWidth = active ? 3.4 : 2.2;
-      ctx.shadowColor = `rgba(${color}, 0.5)`;
-      ctx.shadowBlur = active ? 14 : 6;
-      ctx.lineCap = "round";
+    const all = e.versions.flatMap((v) => v.f0.filter((f, k) => v.voiced[k] > 0.5));
+    const lo = Math.max(60, Math.min(...all) * 0.95), hi = Math.max(...all) * 1.03;
+    const neutral = e.versions.find((v) => v.key === "neutral");
+    const path = (v, top, bottom, upto) => {
+      const yOf = (hz) => bottom - ((Math.log(hz) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (bottom - top);
       ctx.beginPath();
       let pen = false;
-      for (let t = 0; t < upto; t++) {
-        if (v.voiced[t] < 0.5) { pen = false; continue; }
-        const x = x0 + ((x1 - x0) * (t / 100)) / maxSec, y = yOf(v.f0[t]);
+      for (let k = 0; k < upto; k++) {
+        if (v.voiced[k] < 0.5) { pen = false; continue; }
+        const x = x0 + ((x1 - x0) * (k / 100)) / maxSec, y = yOf(v.f0[k]);
         if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
       }
+    };
+    e.versions.forEach((v, k) => {
+      const color = EMOTION_COLORS[v.key][this.dark ? 1 : 0];
+      const local = this.reduced ? 1 : ease((p - k * 0.08) / 0.45);
+      if (local <= 0) return;
+      const top = y0 + k * rowH + 6, bottom = y0 + (k + 1) * rowH - 6;
+      const active = e.playing === v.key, dim = e.playing && !active;
+      ctx.globalAlpha = local * (dim ? 0.35 : 1);
+      ctx.strokeStyle = this.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, bottom + 6); ctx.lineTo(x1, bottom + 6); ctx.stroke();
+      if (neutral && v !== neutral) {  // the reference: the neutral reading, in grey
+        path(neutral, top, bottom, neutral.f0.length);
+        ctx.strokeStyle = `rgba(${EMOTION_COLORS.neutral[this.dark ? 1 : 0]}, 0.35)`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      path(v, top, bottom, Math.floor(v.f0.length * local));
+      ctx.strokeStyle = `rgb(${color})`;
+      ctx.lineWidth = active ? 3 : 2.2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       ctx.stroke();
-      ctx.shadowBlur = 0;
-      // the length of each version: one row each, the label above its bar
-      const rx0 = x0 + 96, xe = rx0 + ((x1 - rx0) * v.seconds) / maxSec, tip = rx0 + (xe - rx0) * local;
-      const ly = y1 + 30 + k * rowH;
-      ctx.fillStyle = `rgba(${color}, ${local})`;
-      ctx.fillRect(rx0, ly - 1.5, tip - rx0, 3);
-      ctx.beginPath(); ctx.arc(tip, ly, 3.5, 0, Math.PI * 2); ctx.fill();
-      ctx.font = `600 ${rowH < 20 ? 10.5 : 11.5}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`${v.label} ${v.seconds.toFixed(1).replace(".", ",")} s`, rx0 - 10, ly);
+      // the name and the length, at the left; a tick where this reading ends
+      ctx.fillStyle = this.ink;
+      ctx.font = `600 ${small ? 11.5 : 13}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(v.label, lx, (top + bottom) / 2);
+      ctx.fillStyle = this.ink3;
+      ctx.font = `${small ? 10.5 : 11.5}px 'JetBrains Mono', ui-monospace, monospace`;
+      ctx.fillText(`${v.seconds.toFixed(1).replace(".", L(",", "."))} s`, lx, (top + bottom) / 2 + (small ? 14 : 17));
+      const xe = x0 + ((x1 - x0) * v.seconds) / maxSec;
+      ctx.strokeStyle = `rgb(${color})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xe, bottom + 1); ctx.lineTo(xe, bottom + 6); ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (active && this.time.playing) playhead(ctx, x0 + ((x1 - x0) * this.time.cur) / maxSec, top - 4, bottom + 4, color);
     });
-    if (e.playing && this.time.playing) {
-      const x = x0 + ((x1 - x0) * this.time.cur) / maxSec;
-      const color = EMOTION_COLORS[e.playing][this.dark ? 1 : 0];
-      playhead(ctx, x, y0, y1, color);
-    }
+    ctx.fillStyle = this.ink3;
+    ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(L("in grigio: la lettura neutra · stessa scala per tutte", "in grey: the neutral reading · one scale for all"), x0, y1 + 22);
   }
 }
 
@@ -630,7 +667,14 @@ function prepare(r) {
     if (v && a < 0) a = t;
     if (!v && a >= 0) { voicedRuns.push([a, t]); a = -1; }
   }
-  const vf = r.f0.filter((x, t) => r.voiced[t] > 0.5).sort((x, y) => x - y);
+  // long texts: the time scenes show the first sentence (if it lasts at least 1.5 s), else 6 s
+  let viewT = T;
+  if (T > 650) {
+    let end = -1;
+    for (let i = 0; i < r.phonemes.length; i++) if (".!?…".includes(r.phonemes[i])) { end = starts[i] + r.durations[i]; break; }
+    viewT = end >= 150 && end < T ? end : 600;
+  }
+  const vf = r.f0.filter((x, t) => t < viewT && r.voiced[t] > 0.5).sort((x, y) => x - y);
   const q = (k) => vf[Math.floor(k * (vf.length - 1))] || 200;
   const f0Lo = Math.max(60, q(0.02) * 0.88), f0Hi = q(0.98) * 1.08;
   // the words as said (normalized), marking those that changed from the written text
@@ -681,16 +725,19 @@ function prepare(r) {
     }
     return out;
   };
-  const scaleEnv = (db) => {  // each curve on its own height, 45 dB tall
-    let top = -Infinity;
+  const scaleEnv = (db) => {  // each curve on its own height, 45 dB tall, lightly smoothed (≈130 Hz):
+    let top = -Infinity;      // the fine ripples go, the hills (the formants) stay where they are
     for (const v of db) top = Math.max(top, v);
-    return Array.from(db, (v) => Math.max(0, Math.min(1, (v - (top - 45)) / 45)));
+    let y = Array.from(db, (v) => Math.max(0, Math.min(1, (v - (top - 45)) / 45)));
+    for (let pass = 0; pass < 2; pass++) y = y.map((v, i) => (y[Math.max(0, i - 1)] + 2 * v + y[Math.min(y.length - 1, i + 1)]) / 4);
+    return y;
   };
   const envAt = (t) => scaleEnv(envDb(r.voiced[t] > 0.5 ? r.cepA[t] : r.cepR[t]));
   const phonemeAtFrame = new Int16Array(T);
   r.durations.forEach((dur, i) => { for (let k = starts[i]; k < Math.min(T, starts[i] + dur); k++) phonemeAtFrame[k] = i; });
   const BASE = { a: "a", e: "e", "ɛ": "e", i: "i", o: "o", "ɔ": "o", u: "u" };
-  const HINTS = { a: "bocca aperta", e: "bocca a metà", i: "sorriso, lingua avanti", o: "labbra tonde", u: "labbra a cerchio" };
+  const HINTS = { a: ["bocca aperta", "mouth open"], e: ["bocca a metà", "mouth half open"], i: ["sorriso, lingua avanti", "a smile, tongue forward"],
+    o: ["labbra tonde", "rounded lips"], u: ["labbra a cerchio", "lips in a circle"] };
   const vowelAtFrame = Array.from(phonemeAtFrame, (i) => BASE[(r.phonemes[i] || "").replace("ˈ", "").replace("ː", "")] || null);
   const sums = {};
   r.phonemes.forEach((ph, i) => {
@@ -720,13 +767,22 @@ function prepare(r) {
   };
   // didactic notes: the longest stressed vowel, the longest pause inside the sentence, the biggest
   // silent stretch of the vocal folds, whether it is a question
-  let stressIdx = -1, pauseIdx = -1;
+  let stressIdx = -1, pauseIdx = -1, accentFrame = -1;
   r.phonemes.forEach((ph, i) => {
+    if (starts[i] + r.durations[i] > viewT) return;
     if (ph.startsWith("ˈ") && (stressIdx < 0 || r.durations[i] > r.durations[stressIdx])) stressIdx = i;
     if (PAUSES.has(ph) && i > 0 && i < r.phonemes.length - 1 && r.durations[i] > 0 && (pauseIdx < 0 || r.durations[i] > r.durations[pauseIdx])) pauseIdx = i;
+    if (ph.startsWith("ˈ")) {  // the highest point reached on a stressed vowel
+      for (let k = starts[i]; k < starts[i] + r.durations[i]; k++) {
+        if (r.voiced[k] > 0.5 && (accentFrame < 0 || r.f0[k] > r.f0[accentFrame])) accentFrame = k;
+      }
+    }
   });
+  // what the oscilloscopes show when nothing plays: the middle of the longest stressed vowel
+  const showFrame = stressIdx >= 0 ? starts[stressIdx] + Math.floor(r.durations[stressIdx] / 2) : nearestSound(Math.floor(T / 3));
   let gap = null;
   for (let k = 1; k < voicedRuns.length; k++) {
+    if (voicedRuns[k][0] >= viewT) break;
     const g = [voicedRuns[k - 1][1], voicedRuns[k][0]];
     if (!gap || g[1] - g[0] > gap[1] - gap[0]) gap = g;
   }
@@ -734,6 +790,7 @@ function prepare(r) {
   for (let i = 0; i < r.wave.length; i++) peak = Math.max(peak, Math.abs(r.wave[i]));
   return {
     envAt, phonemeAtFrame, vowelAtFrame, vowelPrints, wordAtFrame, nearestSound, stressIdx, pauseIdx, gap,
+    viewT, windowed: viewT < T, accentFrame, showFrame,
     question: /\?\s*$/.test(r.text), comb: r.comb, noise: r.noise, wave: r.wave, sr: r.sr, peak,
     text: r.text, normalizedWords, phonemes: r.phonemes, durations: r.durations, starts, T,
     f0: r.f0, voiced: r.voiced, voicedRuns, f0Lo, f0Hi, f0Ticks: niceTicks(f0Lo, f0Hi),
