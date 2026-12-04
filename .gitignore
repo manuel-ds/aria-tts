@@ -3,8 +3,22 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# data and audio: large, not part of the repository (the README audio is .m4a)
-data/
+# data and audio: large, not part of the repository (the README audio is .m4a)...
+data/*
+# ...except the text the recipes start from: the sentence lists (Common Voice, M-AILABS novels,
+# templates, long passages, emotional sentences), the emotion reader's exams and the sentences its
+# teacher wrote and labelled. A few MB, so anyone can rebuild the datasets and the reader.
+!data/synthetic/
+data/synthetic/*
+!data/synthetic/sentences.jsonl
+!data/synthetic/long_sentences.jsonl
+!data/synthetic/emotions.jsonl
+!data/synthetic/emotions_paired.jsonl
+!data/synthetic/emotions_v2.jsonl
+!data/synthetic/emotions/
+!data/emotion_teacher/
+data/emotion_teacher/*
+!data/emotion_teacher/written_scored.jsonl
 *.wav
 *.flac
 

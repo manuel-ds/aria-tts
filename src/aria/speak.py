@@ -149,6 +149,43 @@ def play(y: np.ndarray, sr: int = SR) -> None:
         path.unlink(missing_ok=True)
 
 
+def read_aloud(model, text: str, speed: float = 1.0, pitch: float = 1.0, melody: str = "mean",
+               expressiveness: float = 1.0, seed: int = 0, jitter: float = 0.0, tail: float = 0.0,
+               emotion: str = "auto", intensity: float = 1.0):
+    """Reads a text aloud exactly as `python -m aria.speak` does: normalization, one sentence at a
+    time with a short pause between them, the emotion of each sentence read from its words
+    ("auto", for the 4-emotion models) or the one given, and the loudness that keeps anger louder
+    than sadness. Returns (wave, the emotions read, the last sentence's phonemes and emotion)."""
+    chunks = split_sentences(normalize_text(text))
+    auto = emotion == "auto"
+    chosen = None if auto else vector(emotion)
+    # "auto": the emotion of each sentence read from its words (aria.emotion_text), for the
+    # 4-emotion models; older models read it with their own head (emotion=None)
+    by_words = auto and model.c.emotion == 4
+    last_emotion = chosen
+    gap = np.zeros(int(round(0.38 / speed * model.c.sr)), dtype=np.float32)
+    parts, last_phonemes, read = [], [], []
+    for idx, ch in enumerate(chunks):
+        phonemes = model_phonemes(add_clause_breaths(ch))
+        last_phonemes = phonemes
+        if by_words:
+            last_emotion = text_emotion().vector(ch)
+            read.append(nearest(last_emotion))
+        piece = model.speak(phonemes, speed=speed, pitch=pitch, melody=melody, temperature=expressiveness,
+                            seed=seed + idx, jitter=jitter, tail=tail, emotion=last_emotion,
+                            intensity=intensity).numpy()  # fmt: skip
+        parts.append(piece)
+        if idx + 1 < len(chunks):
+            parts.append(gap)
+    y = np.concatenate(parts) if len(parts) > 1 else parts[0]
+    if getattr(model.c, "emotion_film", False):
+        # preserve relative loudness across emotions (anger louder, sadness softer) with safety limiter
+        y = y * min(1.85, 0.92 / max(float(np.abs(y).max()), 1e-6))
+    else:
+        y = 0.9 * y / max(np.abs(y).max(), 1e-6)
+    return y, read, last_phonemes, last_emotion
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m aria.speak", description="Make the model speak.")
     parser.add_argument("text", nargs="*")
@@ -183,35 +220,8 @@ def main() -> None:
 
     def say(text: str, output: Path | None = None) -> None:
         start = time.time()
-        chunks = split_sentences(normalize_text(text))
+        y, read, last_phonemes, last_emotion = read_aloud(model, text, **{k: v for k, v in settings.items() if k != "save"})
         auto = settings["emotion"] == "auto"
-        emotion = None if auto else vector(settings["emotion"])
-        # "auto": the emotion of each sentence read from its words (aria.emotion_text), for the
-        # 4-emotion models; older models read it with their own head (emotion=None)
-        by_words = auto and model.c.emotion == 4
-        last_emotion = emotion
-        gap = np.zeros(int(round(0.38 / settings["speed"] * model.c.sr)), dtype=np.float32)
-        parts, last_phonemes, read = [], [], []
-        for idx, ch in enumerate(chunks):
-            phonemes = model_phonemes(add_clause_breaths(ch))
-            last_phonemes = phonemes
-            if by_words:
-                last_emotion = text_emotion().vector(ch)
-                read.append(nearest(last_emotion))
-            piece = model.speak(phonemes, speed=settings["speed"],
-                                pitch=settings["pitch"], melody=settings["melody"],
-                                temperature=settings["expressiveness"], seed=settings["seed"] + idx,
-                                jitter=settings["jitter"], tail=settings["tail"],
-                                emotion=last_emotion, intensity=settings["intensity"]).numpy()  # fmt: skip
-            parts.append(piece)
-            if idx + 1 < len(chunks):
-                parts.append(gap)
-        y = np.concatenate(parts) if len(parts) > 1 else parts[0]
-        if getattr(model.c, "emotion_film", False):
-            # preserve relative loudness across emotions (anger louder, sadness softer) with safety limiter
-            y = y * min(1.85, 0.92 / max(float(np.abs(y).max()), 1e-6))
-        else:
-            y = 0.9 * y / max(np.abs(y).max(), 1e-6)
         heard = ""
         if len(read) > 1:
             heard = f" · emotions read in the words, sentence by sentence: {' → '.join(read)}"

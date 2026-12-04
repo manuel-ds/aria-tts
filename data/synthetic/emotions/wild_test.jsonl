@@ -1,0 +1,60 @@
+{"emotion": "neutral", "text": "Ciao! Ti va di venire al mare con me domani mattina?"}
+{"emotion": "neutral", "text": "Il treno regionale delle otto e quindici partirà dal binario quattro."}
+{"emotion": "neutral", "text": "Domani il cielo sarà nuvoloso al nord, con qualche pioggia nel pomeriggio."}
+{"emotion": "neutral", "text": "Per aprire il file, clicca due volte sull'icona in alto a destra."}
+{"emotion": "neutral", "text": "Scusi, sa dirmi a che ora chiude la farmacia?"}
+{"emotion": "neutral", "text": "La riunione di lunedì è spostata alle dieci e mezza."}
+{"emotion": "neutral", "text": "Il comune ha approvato il nuovo piano per le piste ciclabili."}
+{"emotion": "neutral", "text": "Ricordati di comprare il latte e due pagnotte, per favore."}
+{"emotion": "neutral", "text": "Attenzione: il negozio resterà chiuso per inventario fino a giovedì."}
+{"emotion": "neutral", "text": "Quanti anni ha tua cugina? Va già all'università?"}
+{"emotion": "neutral", "text": "Mescolare la farina con lo zucchero e aggiungere le uova una alla volta."}
+{"emotion": "neutral", "text": "Ok, ci vediamo dopo davanti al cinema!"}
+{"emotion": "joy", "text": "Ragazzi, l'abbiamo spuntata: il progetto è stato finanziato!"}
+{"emotion": "joy", "text": "Che spettacolo questa sera, mi sono divertita un mondo!"}
+{"emotion": "joy", "text": "Evviva, domani niente scuola, si va tutti in montagna!"}
+{"emotion": "joy", "text": "Non vedo l'ora di stringerti forte, mi sei mancato tantissimo!"}
+{"emotion": "joy", "text": "Grazie mille, è un regalo bellissimo, lo adoro!"}
+{"emotion": "joy", "text": "Hai sentito? Hanno detto di sì, ci danno la casa!"}
+{"emotion": "joy", "text": "Che bello svegliarsi con il profumo del caffè e il sole in faccia!"}
+{"emotion": "joy", "text": "Abbiamo battuto la squadra più forte del campionato, incredibile!"}
+{"emotion": "joy", "text": "Finalmente promossa, adesso si festeggia!"}
+{"emotion": "joy", "text": "Mio figlio ha fatto il primo gol della sua vita, che emozione!"}
+{"emotion": "joy", "text": "Mi hanno preso, comincio il nuovo lavoro a gennaio!"}
+{"emotion": "joy", "text": "Guarda che meraviglia di tramonto, è perfetto!"}
+{"emotion": "anger", "text": "È la terza volta che mi addebitate una spesa che non ho mai fatto!"}
+{"emotion": "anger", "text": "Pretendo di parlare subito con il responsabile, questo è un abuso!"}
+{"emotion": "anger", "text": "Ma ti rendi conto? Mi hai lasciato da solo davanti a tutti!"}
+{"emotion": "anger", "text": "Basta, non ne posso più delle tue bugie!"}
+{"emotion": "anger", "text": "Che vergogna, ci trattano come se fossimo dei numeri!"}
+{"emotion": "anger", "text": "Avevate promesso la consegna in tre giorni e sono passate due settimane!"}
+{"emotion": "anger", "text": "Smettila di urlare e lasciami finire di parlare!"}
+{"emotion": "anger", "text": "Non accetto che tu mi parli con questo tono, chiaro?"}
+{"emotion": "anger", "text": "Ogni giorno la stessa storia: bus in ritardo e nessuno che dice niente!"}
+{"emotion": "anger", "text": "Questo comportamento è inaccettabile e lo segnalerò."}
+{"emotion": "anger", "text": "Mi hai rovinato la serata, sei contento adesso?"}
+{"emotion": "anger", "text": "Chi ha osato toccare la mia bicicletta?"}
+{"emotion": "sadness", "text": "Il nonno ci ha lasciati questa mattina, all'improvviso."}
+{"emotion": "sadness", "text": "Da quando te ne sei andata, la casa è così silenziosa."}
+{"emotion": "sadness", "text": "Non ho passato il concorso, anche quest'anno è andata male."}
+{"emotion": "sadness", "text": "Mi manca tanto la mia vecchia città e i miei amici."}
+{"emotion": "sadness", "text": "Ho trovato le sue vecchie lettere e non sono riuscita a trattenere le lacrime."}
+{"emotion": "sadness", "text": "Il cane è morto ieri sera, era con noi da quindici anni."}
+{"emotion": "sadness", "text": "Nessuno si è ricordato di me, neanche oggi."}
+{"emotion": "sadness", "text": "Abbiamo chiuso il negozio di famiglia dopo quarant'anni."}
+{"emotion": "sadness", "text": "Avrei voluto dirle addio, ma non ho fatto in tempo."}
+{"emotion": "sadness", "text": "Le giornate sono lunghe e vuote senza di te."}
+{"emotion": "sadness", "text": "Sono stanca di sentirmi sempre sola, anche in mezzo alla gente."}
+{"emotion": "sadness", "text": "Il medico ha detto che non c'è più molto da fare."}
+{"emotion": "fear", "text": "Ho sentito un rumore in cantina, e in casa non c'è nessuno."}
+{"emotion": "fear", "text": "Ti prego, accendi la luce, non vedo niente!"}
+{"emotion": "fear", "text": "Il fiume sta salendo in fretta, dobbiamo andarcene subito!"}
+{"emotion": "fear", "text": "Domani ho l'operazione e sono terrorizzata."}
+{"emotion": "fear", "text": "C'è un uomo che ci segue da quando siamo usciti dal bar."}
+{"emotion": "fear", "text": "Non riesco a trovare mio figlio, era qui un attimo fa!"}
+{"emotion": "fear", "text": "La macchina non frena, aiuto!"}
+{"emotion": "fear", "text": "Ho paura che non torni più a casa."}
+{"emotion": "fear", "text": "Qualcuno sta provando ad aprire la porta d'ingresso."}
+{"emotion": "fear", "text": "Il terremoto ha fatto tremare tutto, scendete subito in strada!"}
+{"emotion": "fear", "text": "E se le analisi andassero male?"}
+{"emotion": "fear", "text": "Sento dei passi sulle scale, chi c'è?"}

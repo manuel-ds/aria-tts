@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aria · una minuscola voce italiana nel browser</title>
-<meta name="description" content="Aria: una voce sintetica italiana da 5,7M parametri costruita da zero. Provala e scopri come funziona passo dopo passo nel tuo browser.">
+<meta name="description" content="Aria: una voce sintetica italiana da 6,1M parametri costruita da zero. Provala e scopri come funziona passo dopo passo nel tuo browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -726,7 +726,7 @@
           <p>Da qui in poi lavora la rete neurale. Quattro blocchi <strong>Transformer</strong> leggono tutta la frase insieme, ogni suono «guarda» tutti gli altri, e decidono <strong>quanto dura</strong> ognuno, a fette di 10 millesimi di secondo.</p>
           <p>Ogni barra è un suono, larga quanto dura. Le barre piene sono le vocali accentate: in italiano durano di più. Gli spazi sono le pause, dove si prende fiato.</p>
           <p class="ch-fact"><span>Lo sapevi?</span> Una frase di 4 secondi sono 400 fette. Aria le calcola tutte in parallelo, non una dopo l’altra: per questo è così veloce.</p>
-          <span class="badge">2,0M parametri · text.onnx</span>
+          <span class="badge">2,1M parametri · text.onnx</span>
         </article>
         <article class="chapter" data-scene="melody">
           <span class="ch-num">03</span>
@@ -739,7 +739,7 @@
             <button id="std-melody" class="mini-btn" type="button" style="display:none">Torna alla melodia predetta</button>
           </div>
           <p class="ch-fact"><span>Lo sapevi?</span> «Inventa un’altra melodia» usa una piccola rete a parte che disegna intonazioni sempre diverse per la stessa frase, come un lettore che non legge mai due volte uguale.</p>
-          <span class="badge">0,9M parametri · prosody.onnx</span>
+          <span class="badge">1,0M parametri · prosody.onnx</span>
         </article>
         <article class="chapter" data-scene="mouth">
           <span class="ch-num">04</span>
@@ -748,7 +748,7 @@
           <p>Per ogni fetta di tempo, 60 numeri descrivono il <strong>filtro della bocca</strong>: quali frequenze risuonano (le colline della curva) e quali vengono smorzate.</p>
           <p>Scorri e la curva cambia suono dopo suono. Sotto, l’<strong>impronta</strong> di ogni vocale della tua frase: confronta la «a», con la bocca aperta, e la «i», con la lingua in avanti.</p>
           <p class="ch-fact"><span>Lo sapevi?</span> Le colline si chiamano <em>formanti</em>. Bastano le prime due per distinguere le vocali: è così che le riconosci anche quando qualcuno sussurra.</p>
-          <span class="badge">2,3M parametri · envelopes.onnx</span>
+          <span class="badge">2,5M parametri · envelopes.onnx</span>
         </article>
         <article class="chapter" data-scene="source">
           <span class="ch-num">05</span>
@@ -771,7 +771,7 @@
           <p>Le emozioni non sono un effetto aggiunto alla fine: entrano in <strong>ogni strato</strong> della rete. Con una tecnica che si chiama <strong>FiLM</strong>, quattro manopole (gioia, rabbia, tristezza, paura) spostano e allargano i calcoli interni.</p>
           <p>Ecco la tua frase detta in cinque modi: la rabbia sale, la tristezza rallenta e si appiattisce. Premi un’emozione per ascoltarla.</p>
           <div id="emo-plays" class="ch-actions"></div>
-          <p>Chi gira le manopole quando scrivi tu? Un <strong>lettore di parole</strong> grande appena 80 KB. Guarda ogni frase, parola per parola e anche a pezzi di parola («inaccettabil…», «…issima»), e sceglie l’emozione. Così indovina anche parole che non ha mai visto. Su 60 frasi nuove, scritte apposta per metterlo alla prova, ne azzecca 51.</p>
+          <p>Chi gira le manopole quando scrivi tu? Un <strong>lettore di parole</strong> grande appena 80 KB. Guarda ogni frase, parola per parola e anche a pezzi di parola («inaccettabil…», «…issima»), e sceglie l’emozione. Così indovina anche parole che non ha mai visto. Su 60 frasi nuove, scritte apposta per metterlo alla prova, ne azzecca 55.</p>
           <p class="ch-fact"><span>Lo sapevi?</span> Le manopole si possono anche mescolare: un po’ di tristezza con un po’ di gioia fa la nostalgia. Provalo nel cerchio del Laboratorio, qui sotto.</p>
           <span class="badge">FiLM · 4 emozioni da mescolare</span>
         </article>

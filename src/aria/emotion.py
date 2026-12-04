@@ -9,7 +9,7 @@ Neutral is the origin (0, 0, 0, 0). Any emotion can be chosen by name ("rabbia")
 ("paura:0.7,tristezza:0.4"), given as 4 numbers, or guessed from the text ("auto").
 
 Dataset pipeline (two-stage VoiceDesign -> ChatterboxVC to keep voice 6's identity):
-    uv run python -m aria.emotion sentences-v2 --output data/synthetic/emotions_v2.jsonl
+    uv run python -m aria.emotion sentences --output data/synthetic/emotions_v2.jsonl
     # on the GPU pod: scripts/pod_v4.sh (VoiceDesign -> ChatterboxVC -> Whisper + emotion2vec+)
     python -m aria.dataset all --folder EMO --source synthetic --emotion-loudness
     python -m aria.emotion label --folder EMO
