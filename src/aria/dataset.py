@@ -162,8 +162,8 @@ def sequence(text: str):
     return phonemes, "".join(letters), mapping
 
 
-def trim_and_normalize(x: np.ndarray, sr: int = SR) -> np.ndarray:
-    """Removes long silences at the start and end (leaving 0.1 s) and evens out the loudness."""
+def trim_and_normalize(x: np.ndarray, sr: int = SR, target_db: float = -20.0) -> np.ndarray:
+    """Removes long silences at the start and end (leaving 0.1 s) and brings speech RMS to target_db."""
     step, margin = audio.step_of(sr), int(0.1 * sr)
     energy = audio.energy_db(x, sr=sr)
     speech = np.nonzero(energy > energy.max() - 40)[0]
@@ -172,15 +172,27 @@ def trim_and_normalize(x: np.ndarray, sr: int = SR) -> np.ndarray:
     y = x[start:end]
     loud = audio.energy_db(y, sr=sr) > energy.max() - 35
     rms = np.sqrt(np.mean(audio.windows(y, audio.scale(400, sr), step)[loud] ** 2))
-    y = y * (0.1 / max(rms, 1e-6))  # speech at -20 dB
+    target_rms = 10 ** (target_db / 20.0)  # -20 dB -> 0.1
+    y = y * (target_rms / max(rms, 1e-6))
     return y / max(1.0, np.abs(y).max() / 0.99)
 
 
-def prepare(folder: Path) -> None:
+def prepare(folder: Path, emotion_loudness: bool = False) -> None:
     """Text → phonemes; audio trimmed and normalized. The raw files decide the sample rate:
-    16 kHz for M-AILABS, 24 kHz for the synthetic voice (aria.synthetic); all the same."""
+    16 kHz for M-AILABS, 24 kHz for the synthetic voice (aria.synthetic); all the same.
+    With emotion_loudness=True, reads raw/check_log.jsonl and applies TARGET_RMS_DB per emotion."""
     raw = folder / "raw"
     (folder / "clip").mkdir(exist_ok=True)
+    target_by_id: dict[str, float] = {}
+    if emotion_loudness and (raw / "check_log.jsonl").exists():
+        from aria.emotion import TARGET_RMS_DB
+
+        with open(raw / "check_log.jsonl", encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    rec = json.loads(line)
+                    emo = rec.get("emotion", "neutral")
+                    target_by_id[rec["id"]] = TARGET_RMS_DB.get(emo, -20.0)
     rows = []
     frequency = None
     for row in (raw / "metadata.csv").read_text(encoding="utf-8").splitlines():
@@ -197,7 +209,7 @@ def prepare(folder: Path) -> None:
             x, sr = audio.read_wav(source)
             frequency = frequency or sr
             assert sr == frequency, f"{source}: {sr} Hz, the other clips are {frequency} Hz"
-            y = trim_and_normalize(x, sr)
+            y = trim_and_normalize(x, sr, target_db=target_by_id.get(clip_id, -20.0))
             audio.write_wav(folder / "clip" / f"{clip_id}.wav", y, sr)
             entry["seconds"] = round(len(y) / sr, 3)
             entry["phonemes"] = [str(f) for f in phonemes]
@@ -491,6 +503,8 @@ def main() -> None:
     parser.add_argument("--source", choices=["hf", "mailabs", "synthetic"], default="hf",
                         help="hf: single files from Hugging Face · mailabs: the original archive, one file · "
                         "synthetic: the raw files were already written by aria.synthetic generate")  # fmt: skip
+    parser.add_argument("--emotion-loudness", action="store_true",
+                        help="preserve per-emotion target loudness (TARGET_RMS_DB) instead of flat -20 dB")
     args = parser.parse_args()
     args.folder.mkdir(parents=True, exist_ok=True)
     steps = ["download", "prepare", "align", "measure", "summary"] if args.step == "all" else [args.step]
@@ -502,6 +516,8 @@ def main() -> None:
             download_mailabs(args.folder)
         elif step == "download":
             download(args.folder, args.limit)
+        elif step == "prepare":
+            prepare(args.folder, emotion_loudness=args.emotion_loudness)
         else:
             globals()[step](args.folder)
 

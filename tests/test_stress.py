@@ -120,6 +120,8 @@ def test_wrongly_written_accent_is_fixed():
         ("dimmelo", "dìmmelo"), ("dammi", "dàmmi"), ("vattene", "vàttene"),  # one syllable, doubled consonant
         ("guardandolo", "guardàndolo"), ("dicendogli", "dicèndogli"), ("parlandone", "parlàndone"),  # gerunds
         ("guardatelo", "guardàtelo"), ("fatelo", "fàtelo"),  # plural imperatives
+        ("conoscerti", "conóscerti"), ("esserci", "èsserci"), ("prenderlo", "prènderlo"),
+        ("mangiarselo", "mangiàrselo"), ("farmelo", "fàrmelo"), ("spegnerlo", "spègnerlo"),  # infinitives + clitics
     ],
 )  # fmt: skip
 def test_the_verb_keeps_its_stress(word, correct):
@@ -147,3 +149,15 @@ def test_words_that_look_like_verbs_with_pronouns_stay_right(word, correct):
 def test_numbers_take_the_stress_of_their_last_piece(word, correct):
     assert place_stress(word).word == correct
 
+
+
+def test_present_plural_verbs_keep_the_stress_of_the_singular():
+    from aria.stress import place_stress
+
+    for word, right in [("rilassano", "rilàssano"), ("usano", "ùsano"), ("scrivono", "scrìvono"),
+                        ("capiscono", "capìscono"), ("verificano", "verìficano"), ("mettono", "méttono")]:  # fmt: skip
+        assert place_stress(word).word == right, word
+    # words that are not verbs, or more often something else, stay as they were
+    for word, right in [("capitano", "capitàno"), ("milano", "milàno"), ("italiano", "italiàno"),
+                        ("lontano", "lontàno"), ("perdono", "perdóno")]:  # fmt: skip
+        assert place_stress(word).word == right, word

@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aria · una minuscola voce italiana nel browser</title>
+<meta name="description" content="Aria: una voce sintetica italiana da 5,7M parametri costruita da zero. Provala e scopri come funziona passo dopo passo nel tuo browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root, :root[data-theme="light"] {
+    --bg: #f3f8fd;
+    --bg-orb-1: rgba(125, 211, 252, 0.36);
+    --bg-orb-2: rgba(165, 243, 252, 0.36);
+    --bg-orb-3: rgba(199, 210, 254, 0.28);
+    --surface: rgba(255, 255, 255, 0.80);
+    --surface-strong: rgba(255, 255, 255, 0.96);
+    --surface-inset: rgba(235, 244, 253, 0.72);
+    --ink: #0f1c2e;
+    --ink-2: #41556e;
+    --ink-3: #6e849e;
+    --line: rgba(125, 174, 218, 0.28);
+    --line-strong: rgba(14, 165, 233, 0.42);
+    --accent: #0284c7;
+    --accent-bright: #0ea5e9;
+    --accent-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);
+    --accent-soft: rgba(14, 165, 233, 0.11);
+    --accent-ink: #ffffff;
+    --indigo: #4f46e5;
+    --indigo-soft: rgba(79, 70, 229, 0.10);
+    --cyan: #0891b2;
+    --cyan-soft: rgba(8, 145, 178, 0.10);
+    --focus: rgba(14, 165, 233, 0.30);
+    --shadow-card: 0 1px 2px rgba(15, 28, 46, 0.04), 0 14px 38px -14px rgba(14, 96, 166, 0.12);
+    --shadow-btn: 0 8px 22px -6px rgba(2, 132, 199, 0.45);
+    --error: #dc2626;
+    --radius: 20px;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #070f1b;
+    --bg-orb-1: rgba(14, 165, 233, 0.17);
+    --bg-orb-2: rgba(6, 182, 212, 0.14);
+    --bg-orb-3: rgba(99, 102, 241, 0.15);
+    --surface: rgba(14, 24, 42, 0.74);
+    --surface-strong: rgba(19, 32, 56, 0.90);
+    --surface-inset: rgba(8, 16, 30, 0.72);
+    --ink: #eef6ff;
+    --ink-2: #a5bbd4;
+    --ink-3: #6c84a3;
+    --line: rgba(125, 211, 252, 0.14);
+    --line-strong: rgba(56, 189, 248, 0.36);
+    --accent: #38bdf8;
+    --accent-bright: #7dd3fc;
+    --accent-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-ink: #ffffff;
+    --indigo: #a5b4fc;
+    --indigo-soft: rgba(165, 180, 252, 0.14);
+    --cyan: #67e8f9;
+    --cyan-soft: rgba(103, 232, 249, 0.14);
+    --focus: rgba(56, 189, 248, 0.35);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 46px -14px rgba(0, 0, 0, 0.55);
+    --shadow-btn: 0 8px 24px -6px rgba(14, 165, 233, 0.42);
+    --error: #f87171;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15.5px/1.58 "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background 0.35s ease, color 0.35s ease;
+  }
+
+  /* Soft atmospheric sky background */
+  .atmosphere { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .orb { position: absolute; border-radius: 999px; filter: blur(84px); animation: drift 22s ease-in-out infinite alternate; }
+  .orb-1 { width: 56vw; height: 56vw; max-width: 680px; max-height: 680px; top: -18%; left: -12%; background: var(--bg-orb-1); }
+  .orb-2 { width: 48vw; height: 48vw; max-width: 600px; max-height: 600px; top: 8%; right: -14%; background: var(--bg-orb-2); animation-delay: -7s; animation-duration: 26s; }
+  .orb-3 { width: 44vw; height: 44vw; max-width: 560px; max-height: 560px; bottom: -16%; left: 26%; background: var(--bg-orb-3); animation-delay: -13s; animation-duration: 30s; }
+  @keyframes drift {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(30px, 20px, 0) scale(1.06); }
+  }
+
+  main { max-width: 840px; margin: 0 auto; padding: 36px 18px 80px; }
+
+  /* Header */
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .brand h1 {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 64px; line-height: 0.9; font-weight: 400; letter-spacing: -0.02em; margin: 0 0 10px;
+  }
+  .brand h1 em {
+    font-style: italic;
+    background: var(--accent-grad);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .brand p { margin: 0; color: var(--ink-2); font-size: 16px; max-width: 560px; }
+
+  .theme-btn {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); backdrop-filter: blur(12px);
+    color: var(--ink-2); display: grid; place-items: center; cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .theme-btn:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-1px); }
+
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .facts li {
+    font-size: 12.5px; font-weight: 500; color: var(--ink-2);
+    background: var(--surface); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  .dot-sky { background: var(--accent-bright); }
+  .dot-cyan { background: var(--cyan); }
+  .dot-indigo { background: var(--indigo); }
+
+  /* Frosted cards */
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 22px;
+  }
+
+  /* Hero Composer */
+  textarea {
+    width: 100%; min-height: 102px; resize: vertical;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surface-strong); color: var(--ink);
+    padding: 14px 16px; font: inherit; font-size: 17px; line-height: 1.5;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  textarea:focus { outline: none; border-color: var(--accent-bright); box-shadow: 0 0 0 4px var(--focus); }
+
+  .examples { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+  .examples button {
+    font: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-inset); color: var(--ink-2);
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  .examples button:hover { border-color: var(--line-strong); color: var(--ink); background: var(--surface-strong); transform: translateY(-1px); }
+
+  .action-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .primary {
+    font: inherit; font-weight: 600; font-size: 15.5px; padding: 11px 24px;
+    border-radius: 999px; border: 0; background: var(--accent-grad); color: var(--accent-ink);
+    box-shadow: var(--shadow-btn); cursor: pointer; display: inline-flex; align-items: center; gap: 9px;
+    transition: transform 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+  }
+  .primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
+  .primary:disabled { opacity: 0.52; cursor: default; box-shadow: none; }
+  .kbd { font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: 0.82; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,0.2); }
+
+  .status { font-size: 13.5px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 8px; }
+  .status.error { color: var(--error); }
+  .pulse { width: 8px; height: 8px; border-radius: 999px; background: var(--accent-bright); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(0.85); opacity: 0.45; } 50% { transform: scale(1.25); opacity: 1; } }
+
+  /* Clean Hero Audio Player */
+  .hero-player {
+    margin-top: 18px; border-radius: 15px; border: 1px solid var(--line);
+    background: var(--surface-inset); padding: 12px 14px;
+  }
+  .wave-box { position: relative; width: 100%; height: 92px; cursor: pointer; }
+  #hero-wave { display: block; width: 100%; height: 100%; touch-action: none; }
+  .wave-hint {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 13px; color: var(--ink-3); pointer-events: none; transition: opacity 0.25s ease;
+  }
+  .wave-hint.hidden { opacity: 0; }
+
+  .transport { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .transport-left { display: flex; align-items: center; gap: 10px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer; transition: all 0.15s ease;
+  }
+  .icon-btn:hover:not(:disabled) { border-color: var(--line-strong); color: var(--accent); transform: scale(1.04); }
+  .icon-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .time-readout { font-size: 12.5px; color: var(--ink-2); }
+  .telemetry { font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .dl-link {
+    font-family: "Plus Jakarta Sans", sans-serif; font-size: 12.5px; font-weight: 600;
+    color: var(--accent); text-decoration: none; padding: 4px 11px; border-radius: 999px; background: var(--accent-soft);
+  }
+  .dl-link.hidden { display: none; }
+
+  /* Optional subtle speed/pitch drawer */
+  .tweaks { margin-top: 14px; font-size: 13px; color: var(--ink-3); }
+  .tweaks summary { cursor: pointer; user-select: none; list-style: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .tweaks summary::-webkit-details-marker { display: none; }
+  .tweaks summary:hover { color: var(--accent); }
+  .tweaks-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px 24px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .tweak label { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-bottom: 5px; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+    border-radius: 999px; background: var(--line); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 999px;
+    background: var(--accent-grad); border: 2px solid var(--surface-strong); cursor: pointer;
+  }
+
+  /* Emotion Mesh card (auto-enabled when FiLM ONNX model is loaded) */
+  .emotions-card { margin-top: 16px; }
+  .emotions-card[hidden] { display: none; }
+  .emo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .emo-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); font-weight: 700; }
+  .emo-detected { font-size: 12.5px; color: var(--ink-2); }
+  .emo-layout { display: grid; grid-template-columns: 224px 1fr; gap: 18px 22px; align-items: center; }
+  .mesh-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #emotion-mesh { width: 220px; height: 220px; display: block; cursor: grab; touch-action: none; }
+  #emotion-mesh:active { cursor: grabbing; }
+  .mesh-hint { font-size: 11.5px; color: var(--ink-3); text-align: center; }
+  .emo-controls { display: flex; flex-direction: column; gap: 13px; min-width: 0; }
+  .emo-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+  .emo-pills button {
+    font: inherit; font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-inset); color: var(--ink-2); cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .emo-pills button:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-1px); }
+  .emo-pills button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-bright); color: var(--accent); font-weight: 600; }
+  .emo-pills button[data-emo="joy"][aria-pressed="true"] { background: rgba(245, 158, 11, 0.14); border-color: #f59e0b; color: #b45309; }
+  .emo-pills button[data-emo="anger"][aria-pressed="true"] { background: rgba(239, 68, 68, 0.14); border-color: #ef4444; color: #b91c1c; }
+  .emo-pills button[data-emo="sadness"][aria-pressed="true"] { background: rgba(59, 130, 246, 0.14); border-color: #3b82f6; color: #1d4ed8; }
+  .emo-pills button[data-emo="fear"][aria-pressed="true"] { background: rgba(139, 92, 246, 0.14); border-color: #8b5cf6; color: #6d28d9; }
+  .emo-pills button[data-emo="blend"][aria-pressed="true"] { background: rgba(16, 185, 129, 0.14); border-color: #10b981; color: #047857; }
+  :root[data-theme="dark"] .emo-pills button[data-emo="joy"][aria-pressed="true"] { color: #fcd34d; }
+  :root[data-theme="dark"] .emo-pills button[data-emo="anger"][aria-pressed="true"] { color: #fca5a5; }
+  :root[data-theme="dark"] .emo-pills button[data-emo="sadness"][aria-pressed="true"] { color: #93c5fd; }
+  :root[data-theme="dark"] .emo-pills button[data-emo="fear"][aria-pressed="true"] { color: #c4b5fd; }
+  :root[data-theme="dark"] .emo-pills button[data-emo="blend"][aria-pressed="true"] { color: #6ee7b7; }
+  .vec-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px; }
+  .vec-row { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-2); }
+  .vec-row-top { display: flex; justify-content: space-between; }
+  .vec-track { height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .vec-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.08s ease; }
+  .vec-fill.joy { background: #f59e0b; }
+  .vec-fill.anger { background: #ef4444; }
+  .vec-fill.sadness { background: #3b82f6; }
+  .vec-fill.fear { background: #8b5cf6; }
+  .emo-note { font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+  .examples-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 11px; }
+  .examples-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 700; }
+  .shuffle-btn {
+    font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink-2); cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .shuffle-btn:hover { border-color: var(--line-strong); color: var(--accent); }
+  .examples button.active-ex { border-color: var(--accent-bright); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .film-chip { font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: middle; display: none; }
+  .film-chip.on { display: inline-block; }
+  @media (max-width: 680px) { .emo-layout { grid-template-columns: 1fr; } .mesh-wrap { margin: 0 auto; } }
+
+  /* =====================================================================================
+     INTERACTIVE EXPLAINER: "Come fa Aria a parlare"
+     ===================================================================================== */
+  .explainer-head {
+    margin: 44px 0 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .explainer-head h2 {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 36px; font-weight: 400; line-height: 1.05; margin: 0;
+  }
+  .explainer-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 14.5px; }
+
+  .pipeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-left: 34px;
+  }
+  .pipeline::before {
+    content: "";
+    position: absolute;
+    left: 13px; top: 24px; bottom: 24px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent-bright), var(--indigo), var(--cyan));
+    opacity: 0.30;
+    border-radius: 2px;
+  }
+
+  .step {
+    position: relative;
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+  }
+  .step-num {
+    position: absolute;
+    left: -34px; top: 20px;
+    width: 28px; height: 28px; border-radius: 999px;
+    background: var(--surface-strong);
+    border: 2px solid var(--accent-bright);
+    color: var(--accent);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px; font-weight: 600;
+    display: grid; place-items: center;
+  }
+  .step-top {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .step-title { font-size: 16.5px; font-weight: 700; margin: 0; }
+  .badge {
+    font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 500;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.zero { background: var(--cyan-soft); color: var(--cyan); }
+  .badge.net { background: var(--indigo-soft); color: var(--indigo); }
+  .step-desc { margin: 0 0 14px; font-size: 14px; color: var(--ink-2); }
+
+  .viz-panel {
+    border-radius: 13px; border: 1px solid var(--line);
+    background: var(--surface-inset); padding: 12px 14px;
+  }
+
+  /* Stage 1: Normalize -> IPA */
+  .norm-flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-size: 13.5px; color: var(--ink-2); margin-bottom: 10px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .norm-tag {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    color: var(--ink-3);
+  }
+  .norm-val { color: var(--ink); font-weight: 500; }
+  .norm-val.changed { color: var(--accent); }
+
+  .ipa-ribbon { display: flex; flex-wrap: wrap; gap: 4px 3px; align-items: center; min-height: 28px; }
+  .ph {
+    font-family: "JetBrains Mono", monospace; font-size: 13px;
+    padding: 2px 6px; border-radius: 6px; color: var(--ink-2);
+    cursor: pointer; transition: background 0.08s ease, color 0.08s ease, transform 0.08s ease;
+  }
+  .ph:hover { background: var(--accent-soft); }
+  .ph.stressed { color: var(--accent); font-weight: 600; }
+  .ph.long { text-decoration: underline; text-decoration-color: var(--indigo); text-underline-offset: 3px; }
+  .ph.pause { color: var(--ink-3); opacity: 0.45; padding: 2px 3px; }
+  .ph.active { background: var(--accent); color: #ffffff; transform: translateY(-2px); box-shadow: 0 4px 10px -2px var(--focus); }
+
+  /* Stage 2: Proportional Duration Timeline */
+  .dur-bar {
+    display: flex; width: 100%; height: 42px; gap: 2px;
+    overflow: hidden; border-radius: 8px;
+  }
+  .dur-block {
+    min-width: 2px; height: 100%; border-radius: 5px;
+    background: rgba(14, 165, 233, 0.16);
+    border: 1px solid rgba(14, 165, 233, 0.22);
+    color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    cursor: pointer; transition: background 0.08s ease, transform 0.08s ease;
+  }
+  .dur-block.stressed { background: rgba(2, 132, 199, 0.28); border-color: rgba(2, 132, 199, 0.45); font-weight: 600; }
+  .dur-block.pause { background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.24); color: var(--ink-3); }
+  .dur-block.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .dur-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-top: 8px; flex-wrap: wrap; gap: 6px; }
+
+  /* Stage 3: Pitch Canvas + Painter explainer button */
+  .canvas-stage { width: 100%; height: 132px; cursor: pointer; }
+  .canvas-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .stage-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: var(--ink-3);
+  }
+  .mini-btn {
+    font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-strong); color: var(--ink-2);
+    cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mini-btn:hover:not(:disabled) { border-color: var(--line-strong); color: var(--accent); }
+  .mini-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-bright); color: var(--accent); }
+  .mini-btn:disabled { opacity: 0.45; cursor: default; }
+
+  /* Stage 4: Live Formant Curve */
+  .formant-box { width: 100%; height: 140px; }
+  .formant-box canvas { display: block; width: 100%; height: 100%; }
+  .live-readout {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 8px; font-size: 12.5px; color: var(--ink-2);
+  }
+  .live-pill {
+    font-family: "JetBrains Mono", monospace; font-size: 12px;
+    padding: 3px 10px; border-radius: 999px; background: var(--surface-strong); border: 1px solid var(--line);
+  }
+
+  /* Stage 5: DDSP Source-Filter physical recipe */
+  .ddsp-grid {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center;
+  }
+  .ddsp-box {
+    border-radius: 12px; border: 1px solid var(--line); background: var(--surface-strong);
+    padding: 12px 13px; text-align: left;
+  }
+  .ddsp-box strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+  .ddsp-box p { margin: 0 0 9px; font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+  .ddsp-op { font-family: "Instrument Serif", Georgia, serif; font-size: 26px; color: var(--ink-3); text-align: center; }
+
+  .placeholder { font-size: 13px; color: var(--ink-3); padding: 8px 0; }
+
+  footer { margin-top: 44px; text-align: center; font-size: 13px; color: var(--ink-3); }
+  footer a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+  @media (max-width: 680px) {
+    .brand h1 { font-size: 48px; }
+    .pipeline { padding-left: 0; }
+    .pipeline::before, .step-num { display: none; }
+    .ddsp-grid { grid-template-columns: 1fr; }
+    .ddsp-op { display: none; }
+  }
+
+  /* ============ HERO: the wind, the name, one line ============ */
+  :root { --mood: 2, 132, 199; }
+  :root[data-theme="dark"] { --mood: 125, 211, 252; }
+  .hero {
+    position: relative; min-height: 100svh; display: grid; place-items: center;
+    padding: 76px 18px 104px; overflow: hidden; isolation: isolate;
+  }
+  .wind { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 58% 52% at 50% 50%, color-mix(in srgb, var(--bg) 82%, transparent) 0%, transparent 72%);
+  }
+  .hero-theme { position: absolute; top: 20px; right: 20px; z-index: 2; }
+  .hero-inner { width: 100%; max-width: 760px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .hero-title {
+    font-family: "Instrument Serif", Georgia, serif; font-weight: 400; margin: 0;
+    font-size: clamp(92px, 17vw, 216px); line-height: 0.8; letter-spacing: -0.04em;
+    animation: rise 1.4s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .hero-title em { font-style: italic; color: rgb(var(--mood)); transition: color 1.2s ease; }
+  .hero-sub {
+    margin: 22px 0 0; font-size: clamp(17px, 2.2vw, 21px); line-height: 1.45; color: var(--ink-2); max-width: 580px;
+    animation: rise 1.4s 0.15s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .hero-sub span { display: block; color: var(--ink); }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+
+  .hero-words {
+    width: 100%; height: 2.7em; overflow: hidden; margin: 24px 0 14px;
+    font-family: "Instrument Serif", Georgia, serif; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.32; color: var(--ink);
+  }
+  .hero-words .w {
+    display: inline-block; margin: 0 0.11em; opacity: 0; filter: blur(9px); transform: translateY(0.4em);
+    transition: opacity .45s ease, filter .6s ease, transform .7s cubic-bezier(.2,.7,.2,1), color .5s ease;
+  }
+  .hero-words .w.on { opacity: 1; filter: none; transform: none; }
+  .hero-words .w.now { color: rgb(var(--mood)); }
+  .hero-words .hint { font-style: italic; color: var(--ink-3); font-size: 0.72em; display: inline-block; padding-top: 0.7em; }
+
+  .composer {
+    width: 100%; max-width: 680px; display: flex; align-items: center; gap: 10px;
+    padding: 8px 8px 8px 20px; border-radius: 30px;
+    background: var(--surface-strong); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--line); box-shadow: var(--shadow-card);
+    animation: rise 1.4s 0.3s cubic-bezier(.2,.7,.2,1) both;
+    transition: border-color .3s ease, box-shadow .3s ease;
+  }
+  .composer:focus-within { border-color: rgba(var(--mood), .55); box-shadow: var(--shadow-card), 0 0 0 4px rgba(var(--mood), .14); }
+  .composer textarea {
+    flex: 1; min-width: 0; min-height: 0; resize: none; border: 0; border-radius: 0; background: transparent;
+    padding: 0; margin: 9px 0; height: 2.9em; font-size: 17px; line-height: 1.45; box-shadow: none;
+  }
+  .composer textarea:focus { box-shadow: none; }
+  .speak-orb {
+    flex-shrink: 0; width: 58px; height: 58px; border-radius: 999px; border: 0; cursor: pointer; color: #fff;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.38), transparent 48%), rgb(var(--mood));
+    box-shadow: 0 12px 30px -10px rgba(var(--mood), .75); display: grid; place-items: center;
+    transition: transform .2s ease, box-shadow .3s ease, background-color 1.2s ease;
+  }
+  .speak-orb svg { margin-left: 3px; }
+  .speak-orb:hover:not(:disabled) { transform: scale(1.06); }
+  .speak-orb:disabled { opacity: .5; cursor: default; }
+  .speak-orb.busy { animation: breathe 1.1s ease-in-out infinite; opacity: 1; }
+  @keyframes breathe { 50% { transform: scale(.9); box-shadow: 0 0 0 14px rgba(var(--mood), .12); } }
+
+  .moods { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 16px; animation: rise 1.4s .45s cubic-bezier(.2,.7,.2,1) both; }
+  .moods button {
+    font: inherit; font-size: 13.5px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); backdrop-filter: blur(10px); color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 7px; transition: border-color .2s, color .2s, box-shadow .2s, transform .2s;
+  }
+  .moods button:hover { color: var(--ink); transform: translateY(-1px); }
+  .moods .sw { width: 8px; height: 8px; border-radius: 999px; background: rgb(var(--c)); }
+  .moods button[data-key="auto"] .sw { width: 10px; height: 10px; background: conic-gradient(#f59e0b, #ef4444, #6366f1, #a855f7, #0ea5e9, #f59e0b); }
+  .moods button[aria-pressed="true"] { color: var(--ink); border-color: rgba(var(--c), .7); box-shadow: 0 0 0 3px rgba(var(--c), .16); }
+  .hero-status { margin-top: 14px; min-height: 1.6em; justify-content: center; }
+  .scroll-cue {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--ink-3);
+    font-size: 13px; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap;
+  }
+  .scroll-cue span { font-size: 18px; animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+  #studio { padding-top: 56px; }
+
+  /* ============ scroll reveal ============ */
+  .reveal { opacity: 0; transform: translateY(30px); filter: blur(6px); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.7,.2,1), filter .8s ease; }
+  .reveal.in { opacity: 1; transform: none; filter: none; }
+
+  /* ============ finale ============ */
+  .finale { margin: 110px 0 36px; text-align: center; }
+  .finale-title {
+    font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.02em;
+    font-size: clamp(42px, 7.4vw, 76px); line-height: 1; margin: 0 0 40px;
+  }
+  .finale-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .stat {
+    padding: 24px 12px 20px; border-radius: var(--radius); background: var(--surface); backdrop-filter: blur(14px);
+    border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; min-width: 0;
+  }
+  .finale-grid .stat:nth-child(2) { transition-delay: .08s; }
+  .finale-grid .stat:nth-child(3) { transition-delay: .16s; }
+  .finale-grid .stat:nth-child(4) { transition-delay: .24s; }
+  .stat-num { font-family: "Instrument Serif", Georgia, serif; font-size: clamp(52px, 7vw, 76px); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-unit { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--accent); margin-top: 4px; }
+  .stat-label { font-size: 13px; line-height: 1.4; color: var(--ink-2); margin-top: 8px; }
+  .finale-note { margin: 32px auto 0; color: var(--ink-2); max-width: 520px; }
+
+  @media (max-width: 680px) {
+    .finale-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .composer { border-radius: 24px; padding-left: 16px; }
+    .speak-orb { width: 50px; height: 50px; }
+    .hero-theme { top: 14px; right: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+    .hero-title, .hero-sub, .composer, .moods { animation: none; }
+    .hero-words .w { transition: none; }
+    .scroll-cue span, .speak-orb.busy { animation: none; }
+  }
+
+  /* ============ the story: a sentence's journey ============ */
+  .story {
+    --story-w: min(1240px, calc(100vw - 36px));
+    width: var(--story-w); position: relative; left: 50%; margin-left: calc(var(--story-w) / -2);
+    margin-top: 40px;
+  }
+  .story-head { display: block; text-align: center; max-width: 660px; margin: 0 auto 34px; }
+  .kicker { font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgb(var(--mood)); margin: 0 0 12px; transition: color 1.2s ease; }
+  .story-head h2 {
+    font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.02em;
+    font-size: clamp(46px, 7.2vw, 82px); line-height: .98; margin: 0 0 16px;
+  }
+  .story-head p { color: var(--ink-2); font-size: 17px; margin: 0; }
+  .story-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); gap: 48px; align-items: start; }
+  .stage-wrap { position: sticky; top: 9vh; height: 82vh; z-index: 1; }
+  .stage {
+    --stage-bg: #f8fbff; position: relative; height: 100%; border-radius: 30px; overflow: hidden;
+    background: var(--stage-bg); border: 1px solid var(--line); box-shadow: var(--shadow-card);
+  }
+  :root[data-theme="dark"] .stage { --stage-bg: #0a1424; }
+  #stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage-dom { position: absolute; inset: 0; padding: 44px 40px 70px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .stage-hud {
+    position: absolute; left: 20px; right: 16px; bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--ink-3); gap: 12px;
+  }
+  .chapters { padding: 6vh 0 34vh; }
+  .chapter { min-height: 84vh; display: flex; flex-direction: column; justify-content: center; opacity: .25; transition: opacity .5s ease; }
+  .chapter.active { opacity: 1; }
+  .ch-num { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; letter-spacing: .12em; color: rgb(var(--mood)); transition: color 1.2s ease; }
+  .chapter h3 {
+    font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.01em;
+    font-size: clamp(36px, 3.8vw, 50px); line-height: 1.04; margin: 8px 0 16px;
+  }
+  .chapter p { font-size: 16px; line-height: 1.62; color: var(--ink-2); margin: 0 0 14px; }
+  .ch-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .ch-actions .sw { display: inline-block; width: 8px; height: 8px; border-radius: 99px; background: rgb(var(--c)); margin-right: 6px; }
+  .ch-actions button[aria-pressed="true"] { border-color: rgba(var(--c), .7); box-shadow: 0 0 0 3px rgba(var(--c), .15); }
+  .chapter .badge { align-self: flex-start; }
+
+  .ch-analogy {
+    font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 21px !important; line-height: 1.35 !important;
+    color: var(--ink) !important; border-left: 2px solid rgb(var(--mood)); padding-left: 14px; margin: 0 0 16px !important;
+  }
+  .chapter p em { font-style: normal; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .92em; color: var(--ink); }
+  .chapter p strong { color: var(--ink); font-weight: 600; }
+  .ch-fact {
+    font-size: 14.5px !important; line-height: 1.55 !important; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px; color: var(--ink-2);
+  }
+  .ch-fact span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--mood)); margin-bottom: 3px; }
+  /* scene 1: reading (DOM on the stage) */
+  .read-tag { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin: 14px 0 6px; opacity: 0; transition: opacity .6s ease; }
+  .read-l1 { font-family: "Instrument Serif", Georgia, serif; font-size: clamp(24px, 2.5vw, 34px); line-height: 1.22; margin: 0; color: var(--ink); }
+  .read-l2 { font-size: 16.5px; line-height: 1.5; margin: 0; color: var(--ink-2); }
+  .read-l2 .chg { color: rgb(var(--mood)); font-weight: 600; background: rgba(var(--mood), .1); border-radius: 6px; padding: 0 4px; }
+  .read-l3 { display: flex; flex-wrap: wrap; gap: 4px; }
+  .read-l1, .read-l2, .read-l3 { opacity: 0; transform: translateY(16px); filter: blur(6px); transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1), filter .7s ease; }
+  .read-l1.on, .read-l2.on, .read-l3.on, .read-tag.on { opacity: 1; transform: none; filter: none; }
+  .chip {
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; padding: 2px 6px; border-radius: 7px;
+    background: rgba(var(--mood), .08); color: var(--ink); opacity: 0; transform: translateY(8px) scale(.9);
+    transition: opacity .4s calc(var(--i) * 10ms) ease, transform .5s calc(var(--i) * 10ms) cubic-bezier(.2,.7,.2,1), background .2s, color .2s;
+  }
+  .read-l3.on .chip { opacity: 1; transform: none; }
+  .chip.stressed { background: rgba(var(--mood), .92); color: #fff; }
+  .chip.long { text-decoration: underline; text-underline-offset: 3px; }
+  .chip.pause { background: transparent; color: var(--ink-3); padding: 2px 2px; }
+  .chip.now { box-shadow: 0 0 0 2px rgb(var(--mood)); }
+  .stage-wait { margin: auto; color: var(--ink-3); font-style: italic; font-family: "Instrument Serif", Georgia, serif; font-size: 26px; text-align: center; }
+
+  .lab { margin-top: 30px; }
+  .lab > .card, .lab > .facts { margin-bottom: 16px; }
+
+  @media (max-width: 900px) {
+    .story-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .stage-wrap { top: 8px; height: 50vh; }
+    .stage { border-radius: 22px; }
+    #stage-step { visibility: hidden; }
+    .stage-hud .mini-btn { white-space: nowrap; }
+    .stage-dom { padding: 18px 18px 56px; justify-content: flex-start; }
+    .read-l1 { font-size: 21px; }
+    .read-l2 { font-size: 14.5px; }
+    .read-tag { margin: 8px 0 4px; }
+    .read-l3 { max-height: 8.6em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+    .chip { font-size: 11.5px; padding: 1px 5px; }
+    .chapters { padding: 2vh 2px 18vh; }
+    .chapter { min-height: 72vh; justify-content: flex-end; padding-bottom: 6vh; opacity: 1; }
+    .chapter h3 { font-size: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .read-l1, .read-l2, .read-l3, .chip, .read-tag { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="atmosphere" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- HERO: the wind, the name, one line to type -->
+<section id="hero" class="hero" aria-label="Aria">
+  <canvas id="wind" class="wind" aria-hidden="true"></canvas>
+  <button id="theme-toggle" class="theme-btn hero-theme" title="Cambia tema chiaro / scuro" aria-label="Cambia tema">
+    <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+  <div class="hero-inner">
+    <h1 class="hero-title">Aria<em>.</em></h1>
+    <p class="hero-sub">Una voce italiana fatta d’aria. <span>Capisce cosa dice, e lo dice con l’emozione giusta.</span></p>
+    <div id="hero-words" class="hero-words" aria-hidden="true"><span class="hint">Scrivi una frase, premi ▶ e guarda il vento.</span></div>
+    <div class="composer">
+      <textarea id="text" lang="it" spellcheck="false" rows="2" aria-label="Frase italiana">Ciao, piacere di conoscerti! Sono Aria, una voce italiana nata da zero: leggera abbastanza da stare nel tuo browser, e veloce abbastanza da non farti mai aspettare.</textarea>
+      <button id="speak" class="speak-orb" disabled aria-label="Parla (⌘ Invio)" title="Parla (⌘ Invio)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+      </button>
+    </div>
+    <div id="moods" class="moods" role="group" aria-label="Emozione"></div>
+    <span id="status" class="status hero-status" role="status"><span class="pulse"></span> Caricamento di Aria (7 MB)…</span>
+  </div>
+  <a href="#studio" class="scroll-cue">Guarda come fa a parlare<span aria-hidden="true">↓</span></a>
+</section>
+
+<main id="studio">
+  <!-- THE STORY: a sentence's journey through Aria (sticky stage + chapters) -->
+  <section id="story" class="story" aria-label="Come fa Aria a parlare">
+    <header class="story-head reveal">
+      <p class="kicker">Il viaggio di una frase</p>
+      <h2>Come fa Aria a parlare</h2>
+      <p>Dalla tua frase all’onda sonora, in sei passi. Scorri: ognuno succede davvero, adesso, sulla frase che hai scritto in alto.</p>
+    </header>
+    <div class="story-body">
+      <div class="stage-wrap">
+        <div class="stage" data-scene="read">
+          <canvas id="stage-canvas"></canvas>
+          <div id="stage-dom" class="stage-dom"></div>
+          <div class="stage-hud">
+            <span id="stage-step" class="mono">01 · Leggere</span>
+            <button id="stage-play" class="mini-btn" type="button">▶ Ascolta la frase</button>
+          </div>
+        </div>
+      </div>
+      <div class="chapters">
+        <article class="chapter" data-scene="read">
+          <span class="ch-num">01</span>
+          <h3>Leggere</h3>
+          <p class="ch-analogy">Come un attore che, prima di recitare, si segna il copione.</p>
+          <p>Prima di tutto Aria legge come farebbe una persona. I numeri diventano parole (<em>15 → quindici</em>), le sigle si sillabano, le parole straniere si dicono all’italiana.</p>
+          <p>Poi trasforma le lettere in <strong>suoni</strong>, scritti con l’alfabeto fonetico (IPA): «c» davanti a «i» diventa <em>tʃ</em>, «gn» diventa <em>ɲ</em>. Decide dove cade l’<strong>accento</strong> (le caselle piene) e quali consonanti sono <strong>doppie</strong> (sottolineate).</p>
+          <p class="ch-fact"><span>Lo sapevi?</span> Qui non c’è nessuna rete neurale: solo regole di grammatica italiana scritte a mano. Se Aria sbaglia un accento, si corregge un dizionario, non si riaddestra niente.</p>
+          <span class="badge zero">0 parametri · regole a mano</span>
+        </article>
+        <article class="chapter" data-scene="time">
+          <span class="ch-num">02</span>
+          <h3>Il tempo</h3>
+          <p class="ch-analogy">Come un direttore d’orchestra che decide quanto tenere ogni nota.</p>
+          <p>Da qui in poi lavora la rete neurale. Quattro blocchi <strong>Transformer</strong> leggono tutta la frase insieme, ogni suono «guarda» tutti gli altri, e decidono <strong>quanto dura</strong> ognuno, a fette di 10 millesimi di secondo.</p>
+          <p>Ogni barra è un suono, larga quanto dura. Le barre piene sono le vocali accentate: in italiano durano di più. Gli spazi sono le pause, dove si prende fiato.</p>
+          <p class="ch-fact"><span>Lo sapevi?</span> Una frase di 4 secondi sono 400 fette. Aria le calcola tutte in parallelo, non una dopo l’altra: per questo è così veloce.</p>
+          <span class="badge">2,0M parametri · text.onnx</span>
+        </article>
+        <article class="chapter" data-scene="melody">
+          <span class="ch-num">03</span>
+          <h3>La melodia</h3>
+          <p class="ch-analogy">È lo spartito della voce: senza, Aria parlerebbe su una nota sola, come un robot.</p>
+          <p>Per ogni fetta di 10 ms Aria decide quanto è <strong>acuta</strong> la voce, cioè quante volte al secondo vibrano le corde vocali (i <strong>Hz</strong>), e se vibrano o no.</p>
+          <p>Dove la curva si interrompe, le corde sono ferme: sono le consonanti soffiate come <em>s, f, t</em>. Le domande salgono alla fine, gli accenti spingono la voce in alto.</p>
+          <div class="ch-actions">
+            <button id="alt-melody" class="mini-btn" type="button" disabled>↻ Inventa un’altra melodia</button>
+            <button id="std-melody" class="mini-btn" type="button" style="display:none">Torna alla melodia predetta</button>
+          </div>
+          <p class="ch-fact"><span>Lo sapevi?</span> «Inventa un’altra melodia» usa una piccola rete a parte che disegna intonazioni sempre diverse per la stessa frase, come un lettore che non legge mai due volte uguale.</p>
+          <span class="badge">0,9M parametri · prosody.onnx</span>
+        </article>
+        <article class="chapter" data-scene="mouth">
+          <span class="ch-num">04</span>
+          <h3>La forma della bocca</h3>
+          <p class="ch-analogy">Le corde vocali fanno sempre lo stesso ronzio. È la bocca, come la cassa di una chitarra, a trasformarlo in «a» o in «i».</p>
+          <p>Per ogni fetta di tempo, 60 numeri descrivono il <strong>filtro della bocca</strong>: quali frequenze risuonano (le colline della curva) e quali vengono smorzate.</p>
+          <p>Scorri e la curva cambia suono dopo suono. Sotto, l’<strong>impronta</strong> di ogni vocale della tua frase: confronta la «a», con la bocca aperta, e la «i», con la lingua in avanti.</p>
+          <p class="ch-fact"><span>Lo sapevi?</span> Le colline si chiamano <em>formanti</em>. Bastano le prime due per distinguere le vocali: è così che le riconosci anche quando qualcuno sussurra.</p>
+          <span class="badge">2,3M parametri · envelopes.onnx</span>
+        </article>
+        <article class="chapter" data-scene="source">
+          <span class="ch-num">05</span>
+          <h3>Corde vocali e respiro</h3>
+          <p class="ch-analogy">Come un organo: le canne vibrano, il mantice soffia.</p>
+          <p>Qui non c’è nessuna rete neurale, solo una formula fissa. Un <strong>pettine di armoniche</strong> (la nota della melodia e tutti i suoi multipli) imita le corde vocali. Un <strong>rumore filtrato</strong> imita il respiro e le consonanti soffiate. Entrambi passano dal filtro della bocca.</p>
+          <p>Premi ▶ e guarda gli oscilloscopi: un’onda regolare più un’onda caotica fanno la voce, 24 000 numeri al secondo.</p>
+          <div class="ch-actions">
+            <button id="hear-comb" class="mini-btn" type="button" disabled>▶ Solo corde vocali</button>
+            <button id="hear-noise" class="mini-btn" type="button" disabled>▶ Solo respiro</button>
+            <button id="hear-full" class="mini-btn" type="button" disabled>▶ Insieme</button>
+          </div>
+          <p class="ch-fact"><span>Lo sapevi?</span> Quasi tutte le voci sintetiche moderne usano qui un’altra rete neurale, il <em>vocoder</em>. Aria usa la fisica: per questo è così piccola, e il suono resta pulito.</p>
+          <span class="badge zero">0 parametri · matematica pura</span>
+        </article>
+        <article class="chapter" data-scene="emotions">
+          <span class="ch-num">06</span>
+          <h3>Una frase, cinque anime</h3>
+          <p class="ch-analogy">Lo stesso copione dato a cinque attrici diverse.</p>
+          <p>Le emozioni non sono un effetto aggiunto alla fine: entrano in <strong>ogni strato</strong> della rete. Con una tecnica che si chiama <strong>FiLM</strong>, quattro manopole (gioia, rabbia, tristezza, paura) spostano e allargano i calcoli interni.</p>
+          <p>Ecco la tua frase detta in cinque modi: la rabbia sale, la tristezza rallenta e si appiattisce. Premi un’emozione per ascoltarla.</p>
+          <div id="emo-plays" class="ch-actions"></div>
+          <p>Chi gira le manopole quando scrivi tu? Un <strong>lettore di parole</strong> grande appena 80 KB. Guarda ogni frase, parola per parola e anche a pezzi di parola («inaccettabil…», «…issima»), e sceglie l’emozione. Così indovina anche parole che non ha mai visto. Su 60 frasi nuove, scritte apposta per metterlo alla prova, ne azzecca 51.</p>
+          <p class="ch-fact"><span>Lo sapevi?</span> Le manopole si possono anche mescolare: un po’ di tristezza con un po’ di gioia fa la nostalgia. Provalo nel cerchio del Laboratorio, qui sotto.</p>
+          <span class="badge">FiLM · 4 emozioni da mescolare</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE LAB: ready sentences, knobs, the emotion mesh -->
+  <section id="lab" class="lab" aria-label="Laboratorio">
+    <header class="story-head reveal">
+      <p class="kicker">Laboratorio</p>
+      <h2>Mettila alla prova</h2>
+      <p>Frasi pronte, velocità e altezza, e il cerchio delle emozioni: trascina il punto per mescolarle.</p>
+    </header>
+
+  <ul class="facts reveal">
+    <li id="fact-size"><span class="dot dot-sky"></span> 6,1M parametri · 7 MB (int8)</li>
+    <li><span class="dot dot-cyan"></span> 24 kHz · 100% nel browser</li>
+    <li><span class="dot dot-indigo"></span> Sintetizzatore fisico DDSP</li>
+    <li id="fact-extra">4 emozioni controllabili (FiLM)</li>
+  </ul>
+
+  <!-- STUDIO: examples, player, knobs -->
+  <section class="card reveal" aria-label="Prova Aria">
+    <div class="examples-head">
+      <span class="examples-label">Frasi da provare</span>
+      <button id="shuffle-example" class="shuffle-btn" type="button" title="Scegli una frase a caso">↻ Frase a caso</button>
+    </div>
+    <div class="examples" id="examples" aria-label="Frasi di esempio"></div>
+
+    <div class="hero-player">
+      <div class="wave-box">
+        <canvas id="hero-wave"></canvas>
+        <div id="wave-hint" class="wave-hint">Premi «Parla» per ascoltare Aria e vedere la pipeline accendersi qui sotto</div>
+      </div>
+      <div class="transport">
+        <div class="transport-left">
+          <button id="play-toggle" class="icon-btn" disabled aria-label="Riproduci o metti in pausa">
+            <svg id="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg id="ic-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <span id="time-readout" class="mono time-readout">0:00.0 / 0:00.0</span>
+        </div>
+        <div class="telemetry mono">
+          <span id="timing"></span>
+          <a id="download" class="dl-link hidden" download="aria.wav" href="#">Scarica WAV</a>
+        </div>
+      </div>
+    </div>
+
+    <details class="tweaks">
+      <summary>▸ Regola velocità o tono</summary>
+      <div class="tweaks-grid">
+        <div class="tweak">
+          <label for="speed">Velocità <output id="speed-v" class="mono">1.00×</output></label>
+          <input id="speed" type="range" min="0.7" max="1.4" step="0.05" value="1">
+        </div>
+        <div class="tweak">
+          <label for="pitch">Altezza (Pitch) <output id="pitch-v" class="mono">1.00×</output></label>
+          <input id="pitch" type="range" min="0.85" max="1.20" step="0.01" value="1">
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- EMOTIONS MESH (automatically shown when the v2 emotional ONNX model is loaded) -->
+  <section id="emotions-card" class="card emotions-card reveal" hidden aria-label="Spazio delle emozioni">
+    <div class="emo-top">
+      <span class="emo-label">Mesh delle emozioni · modulazione FiLM 4D</span>
+      <span id="emo-detected" class="emo-detected mono">Neutro · [0, 0, 0, 0]</span>
+    </div>
+    <div class="emo-layout">
+      <div class="mesh-wrap">
+        <canvas id="emotion-mesh" aria-label="Controllo 2D interattivo delle emozioni"></canvas>
+        <div class="mesh-hint">Trascina il punto per mescolare le emozioni · doppio click = neutro</div>
+      </div>
+      <div class="emo-controls">
+        <div id="emo-pills" class="emo-pills" role="group" aria-label="Preset emozione"></div>
+        <div class="vec-bars" aria-label="Coordinate del vettore emotivo">
+          <div class="vec-row">
+            <div class="vec-row-top"><span>Gioia</span><span id="v-joy" class="mono">0%</span></div>
+            <div class="vec-track"><div id="b-joy" class="vec-fill joy"></div></div>
+          </div>
+          <div class="vec-row">
+            <div class="vec-row-top"><span>Rabbia</span><span id="v-anger" class="mono">0%</span></div>
+            <div class="vec-track"><div id="b-anger" class="vec-fill anger"></div></div>
+          </div>
+          <div class="vec-row">
+            <div class="vec-row-top"><span>Tristezza</span><span id="v-sadness" class="mono">0%</span></div>
+            <div class="vec-track"><div id="b-sadness" class="vec-fill sadness"></div></div>
+          </div>
+          <div class="vec-row">
+            <div class="vec-row-top"><span>Paura</span><span id="v-fear" class="mono">0%</span></div>
+            <div class="vec-track"><div id="b-fear" class="vec-fill fear"></div></div>
+          </div>
+        </div>
+        <div class="tweak" id="intensity-wrap" style="max-width:290px">
+          <label for="intensity">Guida CFG (amplificazione) <output id="intensity-v" class="mono">1.0×</output></label>
+          <input id="intensity" type="range" min="0.5" max="1.4" step="0.1" value="1">
+        </div>
+        <div class="emo-note">Il punto nel cerchio genera un vettore continuo <code>[gioia, rabbia, tristezza, paura]</code> che modula ritmo, intonazione e timbro tramite livelli <strong>FiLM</strong>, lasciando intatto il lettore del testo.</div>
+      </div>
+    </div>
+  </section>
+
+  </section>
+
+  <!-- FINALE: the numbers -->
+  <section class="finale" aria-label="Aria in numeri">
+    <h2 class="finale-title reveal">Tutta qui, nel tuo browser.</h2>
+    <div class="finale-grid">
+      <div class="stat reveal"><span class="stat-num" data-count="6.1" data-decimals="1">6,1</span><span class="stat-unit">milioni</span><span class="stat-label">di parametri: 280 volte meno di Qwen3-TTS, la voce che le ha fatto da maestra</span></div>
+      <div class="stat reveal"><span class="stat-num" data-count="7" data-decimals="0">7</span><span class="stat-unit">MB</span><span class="stat-label">il modello intero, scaricato una volta sola</span></div>
+      <div class="stat reveal"><span id="stat-rtf" class="stat-num" data-count="6" data-decimals="0">6</span><span class="stat-unit">×</span><span class="stat-label">più veloce del tempo reale, qui, adesso</span></div>
+      <div class="stat reveal"><span class="stat-num" data-count="0" data-decimals="0">0</span><span class="stat-unit">server</span><span class="stat-label">quello che scrivi non lascia il tuo dispositivo</span></div>
+    </div>
+    <p class="finale-note reveal">Regole di lettura, rete neurale e sintetizzatore: scritti da zero, in italiano.</p>
+  </section>
+
+  <footer>
+    Modello, fonemizzatore e sintetizzatore DDSP scritti da zero · Licenza MIT ·
+    <a href="https://github.com/manuel-ds/aria-tts">codice</a> ·
+    <a href="https://huggingface.co/manueldona/aria-tts">modello</a>
+  </footer>
+</main>
+
+<audio id="player" preload="auto"></audio>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script type="module" src="js/app.js?v=14"></script>
+</body>
+</html>

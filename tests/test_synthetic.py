@@ -71,6 +71,33 @@ def test_generate_regenerates_discards_and_resumes(tmp_path):
     assert json.loads((tmp_path / "data" / "raw" / "check_log.jsonl").read_text().splitlines()[-1])["id"] == "s00004"
 
 
+class TightSpeaker:
+    """A GPU that holds only 2 sentences at a time: more raise CUDA's out-of-memory error."""
+
+    def __init__(self):
+        self.calls, self.said = [], {}
+
+    def __call__(self, texts, seed=0):
+        self.calls.append(len(texts))
+        if len(texts) > 2:
+            raise RuntimeError("CUDA out of memory. Tried to allocate 156.00 MiB")
+        waves = [0.1 * np.sin(np.arange(SR // 2) / 10).astype(np.float32) for _ in texts]
+        self.said.update({id(w): t for w, t in zip(waves, texts)})
+        return waves, SR
+
+
+def test_a_batch_out_of_gpu_memory_is_split_in_halves(tmp_path):
+    sentences = [{"id": f"s{i:05d}", "origin": "cv", "text": f"Frase numero {w}.", "spoken": f"Frase numero {w}."}
+                 for i, w in enumerate(["uno", "due", "tre", "quattro", "cinque"])]  # fmt: skip
+    write_sentences(sentences, tmp_path / "sentences.jsonl")
+    speaker = TightSpeaker()
+    listener = type("L", (), {"transcribe": lambda self, waves, sr: [speaker.said[id(w)] for w in waves]})()
+    generate(tmp_path / "sentences.jsonl", tmp_path / "data", batch=8, speaker=speaker, listener=listener)
+    assert speaker.calls == [5, 2, 3, 1, 2]  # 5 → 2 + 3, and 3 → 1 + 2
+    check_log = read_jsonl(tmp_path / "data" / "raw" / "check_log.jsonl")
+    assert len(check_log) == 5 and all(r["kept"] and r["cer"] == 0 for r in check_log)
+
+
 def test_template_sentences_are_modern_and_repeatable():
     a, b = template_sentences(50, seed=1), template_sentences(50, seed=1)
     assert a == b and len(a) == 50
@@ -85,3 +112,24 @@ def test_common_voice_keeps_the_exam_sentences_out(tmp_path):
     kept = common_voice_sentences(tmp_path)
     assert kept == ["Oggi piove molto forte."]  # exam sentences, duplicates and odd sentences stay out
     assert (tmp_path / "common_voice.txt").read_text().strip() == "Oggi piove molto forte."
+
+
+class FakeEmotionalSpeaker(FakeSpeaker):
+    def __call__(self, texts, seed=0, reference=None):
+        self.references = getattr(self, "references", []) + [reference]
+        return super().__call__(texts, seed)
+
+
+def test_emotional_sentences_are_batched_by_reference(tmp_path):
+    sentences = [
+        {"id": f"e{i:05d}", "origin": "emotion", "emotion": e, "reference": f"{e}_b1", "text": t, "spoken": t}
+        for i, (e, t) in enumerate([("joy", "Che bello!"), ("anger", "Basta così!"), ("joy", "Evviva, si parte!"),
+                                    ("anger", "Non ci posso credere!"), ("joy", "Ce l'abbiamo fatta!")], 1)
+    ]  # fmt: skip
+    write_sentences(sentences, tmp_path / "emotions.jsonl")
+    speaker = FakeEmotionalSpeaker()
+    generate(tmp_path / "emotions.jsonl", tmp_path / "data", batch=8, speaker=speaker, listener=FakeListener(speaker))
+    assert speaker.references == ["anger_b1", "joy_b1"]  # one batch per reference, never mixed
+    assert [len(texts) for texts, _ in speaker.calls] == [2, 3]
+    check_log = {r["id"]: r for r in read_jsonl(tmp_path / "data" / "raw" / "check_log.jsonl")}
+    assert check_log["e00002"]["emotion"] == "anger" and check_log["e00002"]["reference"] == "anger_b1"

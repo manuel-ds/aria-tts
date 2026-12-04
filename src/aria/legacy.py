@@ -50,7 +50,7 @@ METRICS = {
 }  # fmt: skip
 CHECK_LOG = {
     "origine": "origin", "sentita": "heard", "tentativi": "attempts", "scelta": "choice", "tenuta": "kept",
-    "letto": "spoken",
+    "letto": "spoken", "testo": "text",
 }  # fmt: skip
 ORIGINS = {"libro": "book", "modello": "template"}
 CONTENTS = {

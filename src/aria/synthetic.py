@@ -2,6 +2,7 @@
 
     uv run --group data python -m aria.synthetic common-voice          # the Common Voice sentences
     uv run --group data python -m aria.synthetic sentences             # on the Mac: picks the sentences
+    uv run --group data python -m aria.synthetic long                  # on the Mac: long passages (v4)
     python -m aria.synthetic generate --sentences S.jsonl --folder DATA  # on the GPU pod
     python -m aria.dataset all --folder DATA --source synthetic        # then the same as M-AILABS
 
@@ -28,11 +29,13 @@ import time
 from pathlib import Path
 
 FOLDER = Path("data/synthetic")
-VOICE_DIR = Path("data/qwen_voice")  # the fingerprint of voice 6: reference audio + description
+VOICE_DIR = Path("data/qwen_voice")  # the voices' fingerprints: <name>.json + <name>_reference.flac
+VOICE_NAME = "voice6"  # Aria v3 learned from voice 6; v4 from voice 7 (--voice-name voice7)
 BASE_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"  # Apache-2.0
 SR = 24000
 THRESHOLD = 0.05  # above this fraction of wrong letters (for Whisper) the sentence is regenerated
 DISCARD = 0.15  # above this, even after the retries, the sentence stays out of the dataset
+CHAR_BUDGET = 1800  # letters per batch: 16 sentences of 110 letters, fewer when they are long (24 GB)
 COMMON_VOICE = "https://raw.githubusercontent.com/common-voice/common-voice/main/server/data/it/"
 CV_SOURCES = ("frasi.txt", "sentence-collector.txt")  # written and donated by volunteers: CC0
 ALLOWED = re.compile(r"^[a-zA-ZàèéìíòóùúÀÈÉÌÍÒÓÙÚ0-9 ,.;:!?'’\"«»\-–—…()%/€$]+$")
@@ -182,6 +185,57 @@ def choose_sentences(
     return choices
 
 
+def long_passages(count: int = 1200, min_words: int = 25, max_words: int = 45, seed: int = 0) -> list[dict]:
+    """Long passages (25–45 words) for Aria v4: v3 never heard a sentence over 22 words, so it
+    never learned how a long sentence breathes and falls at the end.
+
+    They come from the M-AILABS novels (public domain): consecutive clips of the same chapter
+    joined together, starting where a sentence starts and ending where one ends. Only clips that
+    Whisper read back almost perfectly (text matching the book), never an exam sentence."""
+    from aria.exam import comparable, modern_sentences, test_sentences
+    from aria.normalize import normalize_text
+
+    exam = [comparable(f["text"]) for f in modern_sentences() + test_sentences()]
+    clips: dict[str, list[tuple[int, str | None]]] = {}
+    with open(FOLDER / "mailabs" / "manifest.jsonl", encoding="utf-8") as f:
+        for row in f:
+            r = json.loads(row)
+            chapter, _, number = r["id"].rpartition("_f")
+            good = "discarded" not in r and r.get("cer", 1) <= 0.05 and ALLOWED.match(r["text"])
+            text = r["text"].replace("’", "'").strip() if good else None
+            clips.setdefault(chapter, []).append((int(number), text))
+    candidates = []
+    for chapter, rows in clips.items():
+        rows.sort()
+        for i, (number, text) in enumerate(rows):
+            previous = rows[i - 1][1] if i and rows[i - 1][0] == number - 1 else None
+            if not text or not text[0].isupper() or not (previous or "").endswith((".", "!", "?", "…")):
+                continue  # a passage starts where a sentence starts
+            words, pieces, j = 0, [], i
+            while j < len(rows) and rows[j][1] and rows[j][0] == number + (j - i) and words < max_words:
+                pieces.append(rows[j][1])
+                words += _words(rows[j][1])
+                if min_words <= words <= max_words and rows[j][1].endswith((".", "!", "?", "…")):
+                    candidates.append((chapter, [r[0] for r in rows[i : j + 1]], " ".join(pieces)))
+                    break
+                j += 1
+    rng = random.Random(seed)
+    rng.shuffle(candidates)
+    used: set[tuple[str, int]] = set()
+    chosen = []
+    for chapter, numbers, text in candidates:
+        if len(chosen) >= count or any((chapter, n) in used for n in numbers):
+            continue
+        key = comparable(text)
+        if any(e and e in key for e in exam) or not pronounceable(text):
+            continue
+        used.update((chapter, n) for n in numbers)
+        chosen.append({"origin": "long", "text": text, "spoken": normalize_text(text)})
+    for i, f in enumerate(chosen, 1):
+        f["id"] = f"l{i:05d}"
+    return chosen
+
+
 def write_sentences(sentences: list[dict], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -234,16 +288,16 @@ class Listener:
 
 
 class Voice6:
-    """Voice 6: Qwen3-TTS's Base model cloning the reference in data/qwen_voice."""
+    """A cloned voice (voice 6 or 7): Qwen3-TTS's Base model cloning the reference in data/qwen_voice."""
 
-    def __init__(self, voice: Path = VOICE_DIR):
+    def __init__(self, voice: Path = VOICE_DIR, name: str = VOICE_NAME):
         import numpy as np
         import soundfile as sf
         import torch
         from qwen_tts import Qwen3TTSModel
 
-        fingerprint = json.loads((voice / "voice6.json").read_text(encoding="utf-8"))
-        ref, sr_ref = sf.read(voice / "voice6_reference.flac")
+        fingerprint = json.loads((voice / f"{name}.json").read_text(encoding="utf-8"))
+        ref, sr_ref = sf.read(voice / f"{name}_reference.flac")
         self.torch = torch
         self.model = Qwen3TTSModel.from_pretrained(BASE_MODEL, device_map="cuda:0", dtype=torch.bfloat16)
         self.prompt = self.model.create_voice_clone_prompt(ref_audio=(ref.astype(np.float32), sr_ref),
@@ -255,14 +309,74 @@ class Voice6:
                                                voice_clone_prompt=self.prompt)  # fmt: skip
 
 
+class EmotionalVoice6(Voice6):
+    """Voice 6 with an emotion: Base clones one of the emotional references in
+    data/qwen_voice/emotions (references.json says which emotion and how it was made).
+
+    Two kinds of reference, both chosen by ear in blind tests (aria.emotion):
+      - "takes": voice 6 itself reading an emotional text, the most expressive of many takes;
+      - "identity_swap": a VoiceDesign voice with the emotion, but with voice 6's speaker
+        vector (its "identity card") in place of its own, so the timbre stays voice 6's."""
+
+    def __init__(self, voice: Path = VOICE_DIR, name: str = VOICE_NAME):
+        import numpy as np
+        import soundfile as sf
+
+        super().__init__(voice, name)
+        self.prompts = {}
+        for r in json.loads((voice / "emotions" / "references.json").read_text(encoding="utf-8")):
+            x, sr = sf.read(voice / "emotions" / f"{r['name']}.flac")
+            prompt = self.model.create_voice_clone_prompt(ref_audio=(x.astype(np.float32), sr), ref_text=r["text"])
+            if r["method"] == "identity_swap":
+                prompt[0].ref_spk_embedding = self.prompt[0].ref_spk_embedding.clone()
+            self.prompts[r["name"]] = prompt
+
+    def __call__(self, texts: list[str], seed: int = 0, reference: str | None = None):
+        if reference is None:
+            return super().__call__(texts, seed)
+        self.torch.manual_seed(seed)
+        return self.model.generate_voice_clone(text=texts, language=["Italian"] * len(texts),
+                                               voice_clone_prompt=self.prompts[reference])  # fmt: skip
+
+
+def say_in_halves(say, texts: list[str], seed: int):
+    """`say(texts, seed=…)`, but a batch that runs out of GPU memory is split in two and each half is
+    said on its own (and so on): long sentences, or one that never ends, fill the memory of the
+    whole batch. v4 stopped at sentence 10,000 of 16,800 for this."""
+    try:
+        return say(texts, seed=seed)
+    except Exception as error:  # torch.OutOfMemoryError, without importing torch here
+        if "out of memory" not in str(error).lower() or len(texts) == 1:
+            raise
+    # outside the except block, so the failed batch's tensors (kept alive by the traceback) are freed
+    import gc
+
+    gc.collect()
+    try:
+        import torch
+
+        torch.cuda.empty_cache()
+    except ImportError:
+        pass
+    half = len(texts) // 2
+    print(f"   out of GPU memory with {len(texts)} sentences: two batches of {half} and {len(texts) - half}", flush=True)
+    first, sr = say_in_halves(say, texts[:half], seed)
+    second, _ = say_in_halves(say, texts[half:], seed + half)
+    return list(first) + list(second), sr
+
+
 def generate(
     sentences_path: Path, folder: Path, voice: Path = VOICE_DIR, batch: int = 16, threshold: float = THRESHOLD,
-    attempts: int = 2, limit: int | None = None, speaker=None, listener=None,
+    attempts: int = 2, limit: int | None = None, speaker=None, listener=None, voice_name: str = VOICE_NAME,
+    char_budget: int = CHAR_BUDGET,
 ) -> None:  # fmt: skip
     """Generates the audio of every missing sentence. For each batch: voice 6 says them, Whisper
     listens, those above `threshold` are regenerated (up to `attempts` times) and the best is
     kept. `speaker(texts, seed) → (waves, sr)` and `listener.transcribe(waves, sr)`: normally
-    Qwen3-TTS and Whisper; the tests pass fake ones."""
+    Qwen3-TTS and Whisper; the tests pass fake ones.
+
+    Sentences with a "reference" (the emotional ones, from aria.emotion) are said by
+    EmotionalVoice6 with that reference: a batch never mixes references."""
     import numpy as np
 
     from aria import audio
@@ -276,14 +390,25 @@ def generate(
     print(f"sentences to generate: {len(sentences)} (already done: {len(done)})", flush=True)
     if not sentences:
         return
-    sentences.sort(key=lambda f: len(f["spoken"]))  # batches of equally long sentences: less waiting
+    # batches of equally long sentences (less waiting), one reference per batch; sorted by length,
+    # so the sentence being added is the longest: long ones go in smaller batches (GPU memory)
+    sentences.sort(key=lambda f: (f.get("reference") or "", len(f["spoken"])))
+    groups = []
+    for f in sentences:
+        fits = (len(groups[-1]) + 1) * len(f["spoken"]) <= char_budget if groups else False
+        if groups and len(groups[-1]) < batch and fits and groups[-1][0].get("reference") == f.get("reference"):
+            groups[-1].append(f)
+        else:
+            groups.append([f])
 
-    speaker = speaker or Voice6(voice)
+    emotional = any(f.get("reference") for f in sentences)
+    speaker = speaker or (EmotionalVoice6(voice, voice_name) if emotional else Voice6(voice, voice_name))
     listener = listener or Listener()
 
-    start, seconds, regenerated = time.time(), 0.0, 0
-    for number in range(0, len(sentences), batch):
-        group = sentences[number : number + batch]
+    start, seconds, regenerated, done_now = time.time(), 0.0, 0, 0
+    for number, group in enumerate(groups):
+        reference = group[0].get("reference")
+        say = (lambda texts, seed: speaker(texts, seed=seed, reference=reference)) if reference else speaker
         best_ones: dict[str, dict] = {}
         finished: dict[str, int] = {}  # how many times we generated each sentence
         for attempt in range(1 + attempts):
@@ -291,7 +416,7 @@ def generate(
             if not remaining:
                 break
             regenerated += len(remaining) if attempt else 0
-            waves, sr = speaker([f["spoken"] for f in remaining], seed=1000 * attempt + number)
+            waves, sr = say_in_halves(say, [f["spoken"] for f in remaining], seed=1000 * attempt + number * batch)
             assert sr == SR, f"the voice returned {sr} Hz"
             for f, w, heard in zip(remaining, waves, listener.transcribe(waves, sr)):
                 finished[f["id"]] = attempt + 1
@@ -307,11 +432,12 @@ def generate(
                     audio.write_wav(raw / "wavs" / f"{f['id']}.wav", m["wave"], SR)
                     fm.write(f"{f['id']}|{f['text']}\n")
                     seconds += len(m["wave"]) / SR
+                emotion = {k: f[k] for k in ("emotion", "reference") if k in f}
                 fc.write(json.dumps({"id": f["id"], "origin": f["origin"], "cer": round(m["cer"], 4), "heard": m["heard"],
-                                     "attempts": finished[f["id"]], "choice": m["choice"], "kept": good},
+                                     "attempts": finished[f["id"]], "choice": m["choice"], "kept": good} | emotion,
                                     ensure_ascii=False) + "\n")  # fmt: skip
-        done_now = number + len(group)
-        if done_now % (batch * 25) < batch or done_now == len(sentences):
+        done_now += len(group)
+        if number % 25 == 24 or done_now == len(sentences):
             elapsed = time.time() - start
             print(f"   {done_now}/{len(sentences)} sentences · {seconds / 3600:.2f} hours of audio · {elapsed / 60:.0f} min "
                   f"({seconds / elapsed:.1f}× real time) · regenerated {regenerated}", flush=True)  # fmt: skip
@@ -341,10 +467,14 @@ def main() -> None:
     p.add_argument("--cv", type=int, default=12500)
     p.add_argument("--books", type=int, default=3500)
     p.add_argument("--templates", type=int, default=800)
-    p = sub.add_parser("generate", help="generate the audio with voice 6 (on the GPU pod)")
+    p = sub.add_parser("long", help="long passages from the novels, 25–45 words (on the Mac)")
+    p.add_argument("--output", type=Path, default=FOLDER / "long_sentences.jsonl")
+    p.add_argument("--count", type=int, default=1200)
+    p = sub.add_parser("generate", help="generate the audio with a cloned voice (on the GPU pod)")
     p.add_argument("--sentences", type=Path, required=True)
     p.add_argument("--folder", type=Path, required=True)
     p.add_argument("--voice", type=Path, default=VOICE_DIR)
+    p.add_argument("--voice-name", default=VOICE_NAME, help="voice6 (Aria v3) or voice7 (Aria v4)")
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--attempts", type=int, default=2)
     p.add_argument("--limit", type=int, help="only the first N sentences (for trials)")
@@ -362,8 +492,16 @@ def main() -> None:
         print(f"{len(sentences)} sentences in {args.output}: {counts}")
         for f in random.Random(1).sample(sentences, 6):
             print(f"   [{f['origin']}] {f['text']}\n            → {f['spoken']}")
+    elif args.command == "long":
+        passages = long_passages(args.count)
+        write_sentences(passages, args.output)
+        words = sorted(_words(f["text"]) for f in passages)
+        print(f"{len(passages)} passages in {args.output}: {words[0]}–{words[-1]} words, median {words[len(words) // 2]}")
+        for f in random.Random(1).sample(passages, 3):
+            print(f"   {f['text']}")
     elif args.command == "generate":
-        generate(args.sentences, args.folder, args.voice, args.batch, attempts=args.attempts, limit=args.limit)
+        generate(args.sentences, args.folder, args.voice, args.batch, attempts=args.attempts, limit=args.limit,
+                 voice_name=args.voice_name)  # fmt: skip
     else:
         summary(args.folder)
 

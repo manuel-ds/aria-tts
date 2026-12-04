@@ -244,3 +244,42 @@ def test_an_exported_model_loads_and_speaks_the_same(tmp_path):
     phonemes = ["|", "tʃ", "ˈa", "o", "|"]
     assert torch.allclose(reloaded.speak(phonemes), model.speak(phonemes))
 
+
+
+def test_freezing_the_prosody_leaves_only_the_sound_learning():
+    from aria.model import Config
+    from aria.train import PROSODY_PARTS, freeze_prosody
+
+    model = Voice(Config(click=16, teacher=8))
+    freeze_prosody(model)
+    learning = {n.split(".")[0] for n, p in model.named_parameters() if p.requires_grad}
+    frozen = {n.split(".")[0] for n, p in model.named_parameters() if not p.requires_grad}
+    assert learning == {"prosody_input", "decoder_b", "envelope_head"}
+    assert frozen == {part for part in PROSODY_PARTS if getattr(model, part, None) is not None}
+
+
+def test_the_actresses_teach_only_the_acting():
+    import random
+
+    from aria.model import Config
+
+    model = Voice(Config(emotion=4, emotion_film=True))
+    batch = fake_batch() | {"emotion": torch.tensor([[0.0] * 4, [1.0, 0, 0, 0]]), "actress": torch.tensor([False, True])}
+    # without the option the flag changes nothing
+    random.seed(0), torch.manual_seed(0)
+    plain = losses(model, {k: v for k, v in batch.items() if k != "actress"}, "cpu", segment=30)
+    random.seed(0), torch.manual_seed(0)
+    flagged = losses(model, batch, "cpu", segment=30)
+    assert all(torch.allclose(plain[k], flagged[k]) for k in plain)
+    # with it, clip b (an actress) gives no sound to the critics
+    segments = []
+    losses(model, batch, "cpu", segment=30, segments=segments, prosody_only_actresses=True)
+    assert len(segments) == 1
+    # a batch of only actresses: nothing reaches the sound part, but the acting still learns
+    only = batch | {"actress": torch.tensor([True, True])}
+    p = losses(model, only, "cpu", segment=30, prosody_only_actresses=True)
+    assert all(torch.isfinite(v) for v in p.values())
+    p["total"].backward()
+    assert all(q.grad is None or q.grad.abs().sum() == 0 for q in model.envelope_head.parameters())
+    assert any(q.grad is not None and q.grad.abs().sum() > 0 for q in model.decoder_a.parameters())
+    assert any(q.grad is not None and q.grad.abs().sum() > 0 for q in model.durations.parameters())

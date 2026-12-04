@@ -223,6 +223,7 @@ CLITICS = ("mi", "ti", "ci", "vi", "si", "lo", "la", "li", "le", "ne", "gli")
 DOUBLED_CLITICS = tuple(a + b for a in ("me", "te", "ce", "ve", "se", "glie") for b in ("lo", "la", "li", "le", "ne"))
 _CHAINS = sorted(DOUBLED_CLITICS + CLITICS, key=len, reverse=True)  # "melo" before "lo"
 MONOSYLLABIC_IMPERATIVES = {"da": "dà", "di": "dì", "fa": "fà", "sta": "stà", "va": "và"}  # dàmmi, dìmmelo
+SHORT_INFINITIVES = frozenset({"fare", "dire", "dare", "stare"})
 
 
 def imperatives() -> dict[str, str]:
@@ -231,7 +232,7 @@ def imperatives() -> dict[str, str]:
 
 def verb_with_pronouns(word: str) -> str | None:
     """If the word is a verb with pronouns attached at the end, returns it stressed like the
-    verb alone ("guardandolo" → "guardàndolo"). Otherwise None."""
+    verb alone ("guardandolo" → "guardàndolo", "conoscerti" → "conóscerti"). Otherwise None."""
     divisions = [(word[: -len(c)], c) for c in _CHAINS if word.endswith(c) and len(word) > len(c) + 1]
     for verb, chain in divisions:
         only_ne = chain == "ne"  # "tendone", "catene", "Atene": needs long verbs
@@ -244,12 +245,76 @@ def verb_with_pronouns(word: str) -> str | None:
         #    often "guardàte + lo" than "guàrda + te + lo")
         if verb.endswith(("ando", "endo", "ate", "ete", "ite")) and syllables >= 2 and (not only_ne or syllables >= 3):
             return place_stress(verb).word + chain
+        # 4. infinitive without final -e: conóscerti, èsserci, prènderlo, mangiàrselo, fàrmelo
+        if verb.endswith(("ar", "er", "ir")) and len(verb) >= 3:
+            inf = verb + "e"
+            if inf in verbs() or inf in dictionary() or inf in SHORT_INFINITIVES:
+                return place_stress(inf).word[:-1] + chain
     for verb, chain in divisions:
-        # 4. common imperatives from the list: chiàmami, telèfonami. Never "ti" or "vi" alone:
+        # 5. common imperatives from the list: chiàmami, telèfonami. Never "ti" or "vi" alone:
         #    "fermati", "chiamavi" are also participles and imperfects (fermàti, chiamàvi).
         if verb in imperatives() and chain not in ("ti", "vi"):
             return imperatives()[verb] + chain
     return None
+
+
+# ---------------------------------------------------------------------------------------
+# Verbs in the present, third person plural: "rilàssano", "scrìvono", "capìscono"
+# ---------------------------------------------------------------------------------------
+# The "penultimate syllable" rule gets them all wrong (rilassàno, scrivóno): the stress stays
+# where it is in the singular (rilàssa → rilàssano, verìfica → verìficano). A word ending in
+# -ano/-ono is taken as a verb only if its infinitive is in resources/verbs.txt (infinitives
+# recognized from their forms in the Common Voice sentences and the public-domain novels:
+# `python -m aria.stress --build-verbs`). Some words are both, and more often something else.
+
+NOT_VERBS = {"capitano", "perdono", "arcano", "popolano"}  # il capitàno, il perdóno, l'arcàno, il popolàno
+
+
+@cache
+def verbs() -> frozenset[str]:
+    rows = (DATA / "verbs.txt").read_text(encoding="utf-8").splitlines()
+    return frozenset(r.strip() for r in rows if r.strip() and not r.startswith("#"))
+
+
+def present_plural(word: str) -> str | None:
+    """If the word is a present-tense third person plural, returns it stressed like its
+    singular ("rilassano" → "rilàssano"). Otherwise None."""
+    if word in NOT_VERBS:
+        return None
+    if word.endswith("iscono") and word[:-6] + "ire" in verbs():
+        singular = word[:-4] + "e"  # capiscono → capisce
+    elif word.endswith("ano") and word[:-3] + "are" in verbs():
+        singular = word[:-3] + "a"
+    elif word.endswith("ono") and (word[:-3] + "ere" in verbs() or word[:-3] + "ire" in verbs()):
+        singular = word[:-3] + "e"
+    else:
+        return None
+    stressed = place_stress(singular).word
+    k = _accent_position(stressed)
+    if k is None or k >= len(singular) - 1:  # a singular stressed on its last vowel: no rule
+        return None
+    return word[:k] + stressed[k] + word[k + 1 :]
+
+
+def build_verbs(texts: list[str]) -> list[str]:
+    """The infinitives whose forms appear in these texts: "rilassato" or "rilassava" or
+    "rilassando" → "rilassare", "dormito" or "dormiva" → "dormire"..."""
+    import re
+
+    forms = {
+        "are": ("are", "ato", "ata", "ati", "ava", "avano", "ando", "arono"),
+        "ere": ("ere", "uto", "uta", "uti", "eva", "evano"),
+        "ire": ("ire", "ito", "ita", "iti", "iva", "ivano", "irono", "isce", "iscono"),
+    }
+    found = set()
+    for text in texts:
+        for word in re.findall(r"[a-zàèéìíòóùú]+", text.lower()):
+            word = strip_accents(normalize(word))
+            for infinitive, endings in forms.items():
+                for e in endings:
+                    if word.endswith(e) and len(word) - len(e) >= 2:
+                        found.add(word[: -len(e)] + infinitive)
+    return sorted(found)
 
 
 def _fix_written_accent(word: str) -> str:
@@ -285,6 +350,9 @@ def place_stress(word: str, *, rules: bool = True, use_dictionary: bool = True) 
             last = pieces[-1]
             return Decision(word[: -len(last)] + NUMBER_PIECE_STRESS[last],
                             "number: the stress of its last piece (venti + sèi)", n)  # fmt: skip
+        plural = present_plural(word) if n >= 3 and word.endswith(("ano", "ono")) else None
+        if plural:
+            return Decision(plural, "verb, present plural: the stress of the singular (rilàssa → rilàssano)", n)
         with_pronouns = verb_with_pronouns(word) if n >= 2 else None
         if with_pronouns:
             return Decision(with_pronouns, "pronouns attached to the verb: the verb keeps its stress", n)
@@ -389,7 +457,23 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("words", nargs="*", help="the words to stress (if none: interactive)")
     parser.add_argument("--verify", action="store_true", help="measure the rules on the exam list")
+    parser.add_argument("--build-verbs", action="store_true",
+                        help="rebuild resources/verbs.txt from data/synthetic (Common Voice, novels, dataset sentences)")
     args = parser.parse_args(argv)
+    if args.build_verbs:
+        import json
+
+        folder = Path("data/synthetic")
+        texts = (folder / "common_voice.txt").read_text(encoding="utf-8").splitlines()
+        for name in ("mailabs/manifest.jsonl", "sentences.jsonl"):
+            with open(folder / name, encoding="utf-8") as f:
+                texts += [json.loads(r)["text"] for r in f if r.strip()]
+        found = build_verbs(texts)
+        header = ("# Italian infinitives recognized from their forms (rilassato, rilassava... → rilassare) in the\n"
+                  "# Common Voice sentences (CC0) and the M-AILABS public-domain novels: python -m aria.stress --build-verbs\n")
+        (DATA / "verbs.txt").write_text(header + "\n".join(found) + "\n", encoding="utf-8")
+        print(f"{len(found)} infinitives in {DATA / 'verbs.txt'}")
+        return
 
     def show(word: str) -> None:
         d = place_stress(word)

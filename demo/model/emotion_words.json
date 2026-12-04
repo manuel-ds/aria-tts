@@ -1,0 +1,25 @@
+{
+ "half": 8192,
+ "classes": [
+  "neutral",
+  "joy",
+  "anger",
+  "sadness",
+  "fear"
+ ],
+ "scales": [
+  0.06195471063256264,
+  0.06409104913473129,
+  0.07641498744487762,
+  0.07904282957315445,
+  0.03587482124567032
+ ],
+ "bias": [
+  6.1342573165893555,
+  -3.1376800537109375,
+  -2.364125967025757,
+  -0.31250038743019104,
+  -0.3199719190597534
+ ],
+ "recipe": "aria.emotion_text: words, word pairs, 3-5-letter pieces; FNV-1a buckets; 1+log(count), L2 per half; + 2171 teacher sentences (Qwen3-8B soft labels, weight 1.0, l2 1e-05)"
+}
