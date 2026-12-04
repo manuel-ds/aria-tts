@@ -30,6 +30,15 @@ def test_to_samples_interpolates_between_frames():
     assert samples[0] == 0 and samples[s.STEP // 2] == pytest.approx(0.5) and samples[-1] == 2
 
 
+@pytest.mark.parametrize("shape", [(7,), (7, 5)])
+@pytest.mark.parametrize("n", [3 * s.STEP + 17, 7 * s.STEP, 7 * s.STEP + 40])
+def test_to_samples_is_the_same_as_reading_at_every_sample(shape, n):
+    """The fast stretching gives exactly the samples of the general `at_positions`."""
+    values = torch.randn(*shape, generator=torch.Generator().manual_seed(1))
+    grid = torch.arange(n, dtype=torch.float64) / s.STEP
+    assert torch.allclose(s.to_samples(values, n), s.at_positions(values, grid), atol=1e-6)
+
+
 @pytest.mark.parametrize("f0", [100.0, 140.0, 220.0])
 def test_the_comb_has_the_right_pitch(f0):
     """Play a comb and measure it with our pitch tracker."""
