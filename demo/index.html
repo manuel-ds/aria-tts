@@ -792,6 +792,10 @@
       content: ""; position: absolute; left: 0; top: 0; z-index: 3; height: 3px;
       width: calc(var(--story-p, 0) * 100%); background: rgb(var(--mood)); transition: width .3s ease, background 1.2s ease;
     }
+    /* the stage's footer, under the drawing and not over it: the chapter on the left, ▶ on the right */
+    #stage-canvas { height: calc(100% - 44px); }
+    .stage-hud { left: 16px; right: 9px; bottom: 7px; }
+    #stage-step { visibility: visible; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .read-l1, .read-l2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; flex-shrink: 0; } /* room for the sounds */
     .read-l1 { font-size: 19px; }
     .read-l3 { min-height: 0; }  /* when space is short, the sounds give way (they fade out at the bottom) */
@@ -812,6 +816,10 @@
   }
   @media (max-width: 700px) and (max-height: 760px) {  /* short phones: two lines each */
     .read-l1, .read-l2 { -webkit-line-clamp: 2; }
+  }
+  @media (max-width: 700px) and (max-height: 560px) {  /* very short: a small phone, or the demo inside Hugging Face's page */
+    .read-l1, .read-l2 { -webkit-line-clamp: 1; }
+    .read-tag { margin: 6px 0 3px; }
   }
 
 </style>
@@ -1119,6 +1127,6 @@
 </main>
 
 <audio id="player" preload="auto"></audio>
-<script type="module" src="js/app.js?v=18"></script>
+<script type="module" src="js/app.js?v=19"></script>
 </body>
 </html>

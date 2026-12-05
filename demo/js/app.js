@@ -5,7 +5,7 @@ import { wavBlob } from "./aria.js?v=5";
 import { AriaClient } from "./aria_client.js?v=1";
 import { EmotionMesh, HeroWaveform } from "./visualizer.js?v=4";
 import { Wind, moodRGB } from "./wind.js?v=4";
-import { EMOTION_COLORS, Story } from "./story.js?v=11";
+import { EMOTION_COLORS, Story } from "./story.js?v=12";
 import { lang, num, onLang, setLang, t } from "./i18n.js?v=1";
 
 const $ = (id) => document.getElementById(id);

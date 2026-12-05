@@ -74,6 +74,7 @@ export class Story {
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const r = this.canvas.getBoundingClientRect();
+    this.phone = window.innerWidth <= 700; // phones: the scenes are laid out for a short stage, ▶ sits under them
     this.w = Math.max(200, r.width);
     this.h = Math.max(160, r.height);
     this.canvas.width = Math.round(this.w * dpr);
@@ -255,6 +256,38 @@ export class Story {
     ctx.globalAlpha = 1;
   }
 
+  // phones: the notes become numbered dots on the drawing, explained by a legend under it (on a
+  // short stage two notes side by side would overlap)
+  marker(x, y, n, alpha) {
+    if (alpha <= 0) return;
+    const ctx = this.ctx;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = `rgb(${this.mood()})`;
+    ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 10px 'Plus Jakarta Sans', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(n), x, y + 0.5);
+    ctx.globalAlpha = 1;
+  }
+
+  // notes: [[x, y, text], …] → dots numbered from the left, and the legend's lines from y down
+  legend(notes, x0, y, alpha) {
+    if (alpha <= 0) return;
+    const ctx = this.ctx;
+    notes.sort((u, v) => u[0] - v[0]).forEach(([x, yy, text], k) => {
+      this.marker(x, yy, k + 1, alpha);
+      this.marker(x0 + 7.5, y + k * 18, k + 1, alpha);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = this.ink;
+      ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(text, x0 + 21, y + k * 18 + 0.5);
+      ctx.globalAlpha = 1;
+    });
+  }
+
   playheadX(x0, x1, viewT = null) {
     const { cur, dur, playing } = this.time;
     if (!dur || (!playing && cur <= 0)) return null;
@@ -286,8 +319,38 @@ export class Story {
 
   drawTime(d, p, age) {
     const ctx = this.ctx, mood = this.mood();
-    const x0 = 24, x1 = this.w - 24, mid = this.h * 0.5, H = Math.min(120, this.h * 0.32);
+    const x0 = 24, x1 = this.w - 24;
     const sweep = p * 1.15;
+    // the words go over the sounds they are made of, each in the lowest free row (three rows; two on phones)
+    ctx.font = "italic 17px 'Instrument Serif', Georgia, serif";
+    const rowsRight = new Array(this.phone ? 2 : 3).fill(-Infinity), placed = [];
+    for (const w of d.words) {
+      if (w.start >= d.viewT) break;
+      const cx = x0 + ((x1 - x0) * (w.start + Math.min(w.end, d.viewT))) / 2 / d.viewT;
+      const half = ctx.measureText(w.text).width / 2;
+      const row = rowsRight.findIndex((right) => cx - half > right + 8); // the lowest free row, or none
+      if (row < 0) continue;
+      rowsRight[row] = cx + half;
+      placed.push({ w, cx, row });
+    }
+    const nNotes = (d.stressIdx >= 0 ? 1 : 0) + (d.pauseIdx >= 0 ? 1 : 0);
+    let mid, H, wordsY, rowGap, capY, axisY, dotsY, legendY;
+    if (!this.phone) {
+      mid = this.h * 0.5; H = Math.min(120, this.h * 0.32);
+      wordsY = mid - H / 2 - 20; rowGap = 21; capY = mid - H / 2 - 92; axisY = mid + H / 2 + 34;
+    } else { // phones: a stack from the top, sized to the stage, the bars taking what is left
+      const rows = placed.reduce((m, q) => Math.max(m, q.row + 1), 1);
+      const cap = d.windowed ? 18 : 0, words = rows * 20, dots = nNotes ? 22 : 8, legend = nNotes ? 6 + nNotes * 18 : 0;
+      const fixed = 10 + cap + words + 8 + dots + 16 + legend + 8;
+      H = Math.max(36, Math.min(120, this.h - fixed));
+      let y = 10 + Math.max(0, (this.h - fixed - H) / 2);
+      capY = y + 11; y += cap;
+      rowGap = 20; wordsY = y + words - 5; y += words + 8;
+      mid = y + H / 2; y += H;
+      dotsY = y + 12; y += dots;
+      axisY = y + 8; y += 16;
+      legendY = y + 6 + 9;
+    }
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (let i = 0; i < d.phonemes.length; i++) {
@@ -310,57 +373,59 @@ export class Story {
         ctx.fillText(ph.replace("ˈ", ""), (xa + xb) / 2, mid);
       }
     }
-    // the words, over the sounds they are made of
     ctx.font = "italic 17px 'Instrument Serif', Georgia, serif";
     ctx.textBaseline = "alphabetic";
-    const rowsRight = [-Infinity, -Infinity, -Infinity];
-    for (const w of d.words) {
-      if (w.start >= d.viewT) break;
-      const a = w.start / d.viewT;
-      const alpha = ease((sweep - a) * 5);
+    for (const { w, cx, row } of placed) {
+      const alpha = ease((sweep - w.start / d.viewT) * 5);
       if (alpha <= 0) continue;
-      const cx = x0 + ((x1 - x0) * (w.start + Math.min(w.end, d.viewT))) / 2 / d.viewT;
-      const half = ctx.measureText(w.text).width / 2;
-      const row = rowsRight.findIndex((right) => cx - half > right + 8); // the lowest free row, or none
-      if (row < 0) continue;
-      rowsRight[row] = cx + half;
       ctx.fillStyle = this.ink;
       ctx.globalAlpha = alpha;
-      ctx.fillText(w.text, cx, mid - H / 2 - 20 - row * 21);
+      ctx.fillText(w.text, cx, wordsY - row * rowGap);
       ctx.globalAlpha = 1;
     }
-    this.windowCaption(d, x0, mid - H / 2 - 92);
+    this.windowCaption(d, x0, capY);
     ctx.textBaseline = "middle";
-    this.axisTime(d, x0, x1, mid + H / 2 + 34);
+    this.axisTime(d, x0, x1, axisY);
     // notes: why some bars are long, and where she breathes
     const fade = this.reduced ? 1 : ease((p - 0.8) / 0.2);
     const at = (i) => x0 + ((x1 - x0) * (d.starts[i] + d.durations[i] / 2)) / d.viewT;
     const notes = [];
     if (d.stressIdx >= 0) notes.push([at(d.stressIdx), L("vocale accentata: dura di più", "stressed vowel: it lasts longer")]);
     if (d.pauseIdx >= 0) notes.push([at(d.pauseIdx), L("pausa: qui prende fiato", "pause: a breath here")]);
-    notes.sort((u, v) => u[0] - v[0]).forEach(([x, text], k) => {
+    if (this.phone) this.legend(notes.map(([x, text]) => [x, dotsY, text]), x0, legendY, fade);
+    else notes.sort((u, v) => u[0] - v[0]).forEach(([x, text], k) => {
       const crowded = k > 0 && Math.abs(x - notes[k - 1][0]) < 220;
       this.note(x, mid + H / 2 + 70 + (crowded ? 24 : 0), text, fade, { x0, x1 });
     });
-    const x = this.playheadX(x0, x1, d.viewT);
-    if (x !== null) playhead(ctx, x, mid - H / 2 - 16, mid + H / 2 + 16, mood);
+    const x = this.playheadX(x0, x1, d.viewT), reach = this.phone ? 6 : 16;
+    if (x !== null) playhead(ctx, x, mid - H / 2 - reach, mid + H / 2 + reach, mood);
   }
 
   drawMelody(d, p) {
     const ctx = this.ctx, mood = this.mood();
-    const x0 = 54, x1 = this.w - 24, y0 = this.h * 0.14, y1 = this.h * 0.8;
     const lo = d.f0Lo, hi = d.f0Hi, V = d.viewT;
+    const runs = d.voicedRuns.filter((r) => r[0] < V);
+    const last = runs[runs.length - 1];
+    const question = d.question && last && !d.windowed;
+    // phones: the curve takes the height left by the caption, the seconds and the legend
+    const nNotes = (d.gap ? 1 : 0) + (question || d.accentFrame >= 0 ? 1 : 0);
+    const x0 = 54, x1 = this.w - (this.phone ? 18 : 24);
+    const y0 = this.phone ? 10 + (d.windowed ? 18 : 0) + 26 : this.h * 0.14;
+    const y1 = this.phone ? this.h - 8 - (nNotes ? 6 + nNotes * 18 : 0) - 28 : this.h * 0.8;
     const yOf = (hz) => y1 - ((Math.log(hz) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (y1 - y0);
-    this.windowCaption(d, x0, y0 - 18);
+    this.windowCaption(d, x0, this.phone ? 21 : y0 - 18);
     // Hz grid
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
+    let lastLabel = Infinity;
     for (const hz of d.f0Ticks) {
       const y = yOf(hz);
       ctx.strokeStyle = this.line;
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      if (this.phone && Math.abs(lastLabel - y) < 14) continue; // a short stage: labels that would touch are skipped
+      lastLabel = y;
       ctx.fillStyle = this.ink3;
       ctx.fillText(`${hz} Hz`, x0 - 8, y);
     }
@@ -381,15 +446,24 @@ export class Story {
     // notes: where the vocal folds stop, and the shape of the ending
     const fade = this.reduced ? 1 : ease((p - 0.75) / 0.25);
     const xt = (f) => x0 + ((x1 - x0) * f) / V;
-    if (d.gap) this.note(xt((d.gap[0] + d.gap[1]) / 2), y1 - 14, L("corde ferme: consonante o pausa", "folds at rest: a consonant or a pause"), fade, { up: false, x0, x1 });
-    const runs = d.voicedRuns.filter((r) => r[0] < V);
-    const last = runs[runs.length - 1];
-    if (d.question && last && !d.windowed) {
-      this.note(xt(Math.min(V, last[1]) - 3), y0 + 4, L("una domanda: la voce sale alla fine", "a question: the voice rises at the end"), fade, { up: false, x0, x1 });
-    } else if (d.accentFrame >= 0) {
-      this.note(xt(d.accentFrame), yOf(d.f0[d.accentFrame]) - 22, L("un accento: la voce sale", "a stress: the voice goes up"), fade, { up: false, x0, x1 });
+    if (this.phone) { // numbered dots: in the gap, and just over the point where the voice rises
+      const notes = [];
+      if (d.gap) notes.push([xt((d.gap[0] + d.gap[1]) / 2), y1 - 9, L("corde ferme: consonante o pausa", "folds at rest: a consonant or a pause")]);
+      const f = question ? Math.min(V, last[1]) - 3 : d.accentFrame;
+      if (question || d.accentFrame >= 0) notes.push([xt(f), Math.max(y0 - 16, yOf(d.f0[f]) - 15),
+        question ? L("una domanda: la voce sale alla fine", "a question: the voice rises at the end") : L("un accento: la voce sale", "a stress: the voice goes up")]);
+      ctx.textBaseline = "middle";
+      this.axisTime(d, x0, x1, y1 + 16);
+      this.legend(notes, x0 - 40, y1 + 28 + 6 + 9 - 3, fade);
+    } else {
+      if (d.gap) this.note(xt((d.gap[0] + d.gap[1]) / 2), y1 - 14, L("corde ferme: consonante o pausa", "folds at rest: a consonant or a pause"), fade, { up: false, x0, x1 });
+      if (question) {
+        this.note(xt(Math.min(V, last[1]) - 3), y0 + 4, L("una domanda: la voce sale alla fine", "a question: the voice rises at the end"), fade, { up: false, x0, x1 });
+      } else if (d.accentFrame >= 0) {
+        this.note(xt(d.accentFrame), yOf(d.f0[d.accentFrame]) - 22, L("un accento: la voce sale", "a stress: the voice goes up"), fade, { up: false, x0, x1 });
+      }
+      this.axisTime(d, x0, x1, y1 + 26);
     }
-    this.axisTime(d, x0, x1, y1 + 26);
     const x = this.playheadX(x0, x1, V);
     if (x !== null) {
       playhead(ctx, x, y0, y1, mood);
@@ -411,7 +485,9 @@ export class Story {
     const grey = this.dark ? "190, 200, 215" : "110, 122, 140";
     const small = this.h < 520;
     const x0 = small ? 22 : 40, x1 = this.w - (small ? 22 : 34);
-    const y0 = this.h * (small ? 0.2 : 0.2), y1 = this.h * (small ? 0.5 : 0.54);
+    // phones: the title on top, the fingerprints at the bottom, the curve in between
+    const prints0 = this.phone ? this.h - 8 - Math.min(110, Math.max(64, this.h * 0.32)) : 0;
+    const y0 = this.phone ? 46 : this.h * (small ? 0.2 : 0.2), y1 = this.phone ? prints0 - 28 : this.h * (small ? 0.5 : 0.54);
     const live = this.time.playing; // paused or stopped: the scroll decides (a paused pause would show nothing)
     let t = Math.min(d.T - 1, Math.max(0, Math.floor(live ? this.time.cur * 100 : p * (d.T - 1))));
     if (!live) t = d.nearestSound(t); // scrolling onto a pause: show the nearest sound instead
@@ -451,7 +527,8 @@ export class Story {
     ctx.textBaseline = "alphabetic";
     ctx.font = `italic ${small ? 26 : 34}px 'Instrument Serif', Georgia, serif`;
     ctx.fillStyle = this.ink;
-    ctx.fillText(shown, x0, y0 - 22);
+    const headY = this.phone ? 32 : y0 - 22;
+    ctx.fillText(shown, x0, headY);
     const wShown = ctx.measureText(shown).width;
     ctx.font = `${small ? 12 : 13}px 'Plus Jakarta Sans', sans-serif`;
     ctx.fillStyle = this.ink3;
@@ -459,11 +536,11 @@ export class Story {
       : small ? (voiced ? L("corde accese", "folds vibrating") : L("solo soffio", "breath only"))
       : voiced ? L("corde accese: la bocca fa risuonare il ronzio", "folds vibrating: the mouth shapes the buzz")
       : L("corde ferme: solo soffio", "folds at rest: breath only");
-    ctx.fillText(word ? `«${word}» · ${note}` : note, x0 + wShown + 12, y0 - 26);
+    ctx.fillText(word ? `«${word}» · ${note}` : note, x0 + wShown + 12, headY - 4);
     // the vowels' fingerprints: same sentence, average filter of each vowel
     const prints = d.vowelPrints, n = prints.length;
     if (!n) return;
-    const gy0 = y1 + (small ? 34 : 48), gy1 = this.h - (small ? 58 : 66);
+    const gy0 = this.phone ? prints0 : y1 + (small ? 34 : 48), gy1 = this.h - (this.phone ? 8 : small ? 58 : 66);
     const gap = small ? 6 : 10, cw = (x1 - x0 - gap * (n - 1)) / n;
     const now = voiced ? d.vowelAtFrame[t] : null;
     prints.forEach((pr, j) => {
@@ -507,7 +584,7 @@ export class Story {
     const sec = live ? this.time.cur : d.showFrame / 100;
     const c = Math.floor(sec * d.sr), half = Math.floor(0.015 * d.sr);
     const sign = small ? 18 : 30, pw = (x1 - x0 - 2 * sign) / 3;
-    const py0 = this.h * 0.1, py1 = this.h * (small ? 0.43 : 0.47), pmid = (py0 + py1) / 2 + 8, pamp = ((py1 - py0) / 2) * 0.72;
+    const py0 = this.phone ? 12 : this.h * 0.1, py1 = this.h * (small ? 0.43 : 0.47), pmid = (py0 + py1) / 2 + 8, pamp = ((py1 - py0) / 2) * 0.72;
     let zooms = 1;
     const panels = [[d.comb, mood, L("corde vocali", "vocal folds"), L("un ronzio regolare", "a regular buzz")],
       [d.noise, grey, L("respiro", "breath"), L("un soffio caotico", "a chaotic hiss")],
@@ -569,7 +646,7 @@ export class Story {
     //    when ▶ is pressed, by themselves
     const playMerge = this.time.playing && this.playStart ? ease((performance.now() - this.playStart) / 1500) : 0;
     const merge = Math.max(this.reduced ? 1 : ease((p - 0.55) / 0.35), playMerge);
-    const oy0 = py1 + (small ? 34 : 46), oy1 = this.h - (small ? 54 : 62), laneH = (oy1 - oy0) / 3;
+    const oy0 = py1 + (small ? 34 : 46), oy1 = this.h - (this.phone ? 10 : small ? 54 : 62), laneH = (oy1 - oy0) / 3;
     const yComb = oy0 + laneH * 0.5, yNoise = oy0 + laneH * 1.5, yVoice = oy0 + laneH * 2.5;
     const amp = laneH * 0.36, lx = x0 + (small ? 0 : 92);
     const lane = (env, y, color, alpha, label) => {
@@ -604,7 +681,7 @@ export class Story {
     if (!e || e === "loading") return;
     const ctx = this.ctx, small = this.h < 520;
     const lx = small ? 12 : 24, x0 = small ? 92 : 128, x1 = this.w - (small ? 12 : 24);
-    const y0 = this.h * 0.08, y1 = this.h - (small ? 70 : 84), rowH = (y1 - y0) / e.versions.length;
+    const y0 = this.phone ? 10 : this.h * 0.08, y1 = this.h - (this.phone ? 26 : small ? 70 : 84), rowH = (y1 - y0) / e.versions.length;
     const maxSec = Math.max(...e.versions.map((v) => v.seconds));
     const all = e.versions.flatMap((v) => v.f0.filter((f, k) => v.voiced[k] > 0.5));
     const lo = Math.max(60, Math.min(...all) * 0.95), hi = Math.max(...all) * 1.03;
@@ -662,7 +739,7 @@ export class Story {
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillText(this.w < 440 ? L("in grigio: la lettura neutra", "in grey: the neutral reading")  // a phone-width stage
-      : L("in grigio: la lettura neutra · stessa scala per tutte", "in grey: the neutral reading · one scale for all"), x0, y1 + 22);
+      : L("in grigio: la lettura neutra · stessa scala per tutte", "in grey: the neutral reading · one scale for all"), x0, y1 + (this.phone ? 18 : 22));
   }
 }
 
