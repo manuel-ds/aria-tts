@@ -450,7 +450,24 @@ export class EmotionMesh {
       this.onChange?.(this.getVector());
     };
 
+    const toNeutral = () => {
+      lastReset = performance.now();
+      this.setVector([0, 0, 0, 0]);
+      this.onChange?.(this.getVector());
+      this.onCommit?.(this.getVector());
+    };
+    // touch screens have no reliable double-click: two quick taps in the same spot reset to neutral
+    let lastTap = 0, tapX = 0, tapY = 0, lastReset = 0;
     canvas.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") {
+        const now = performance.now();
+        if (now - lastTap < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 32) {
+          lastTap = 0;
+          toNeutral();
+          return;
+        }
+        lastTap = now; tapX = e.clientX; tapY = e.clientY;
+      }
       this.dragging = true;
       canvas.setPointerCapture(e.pointerId);
       updateFromEvent(e);
@@ -467,9 +484,8 @@ export class EmotionMesh {
     canvas.addEventListener("pointerup", finish);
     canvas.addEventListener("pointercancel", finish);
     canvas.addEventListener("dblclick", () => {
-      this.setVector([0, 0, 0, 0]);
-      this.onChange?.(this.getVector());
-      this.onCommit?.(this.getVector());
+      if (performance.now() - lastReset < 600) return; // a double tap already did it
+      toNeutral();
     });
     window.addEventListener("resize", () => this.draw());
   }

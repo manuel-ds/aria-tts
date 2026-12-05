@@ -83,17 +83,28 @@ export class Story {
 
   // which chapter is in front, and how far through it we are
   onScroll() {
-    const vh = window.innerHeight, line = vh * (window.innerWidth <= 900 ? 0.8 : 0.55); // on phones the stage sits on top
+    // phones (≤ 700 px): the stage sits on top and the text is read just under it, so a chapter
+    // starts when its title reaches the stage; before the first one, the stage already shows the
+    // first scene instead of an empty box
+    const phone = window.innerWidth <= 700;
+    const vh = window.innerHeight;
+    const line = phone ? this.stage.getBoundingClientRect().bottom + vh * 0.06 : vh * (window.innerWidth <= 900 ? 0.8 : 0.55);
     let active = null, p = 0;
     for (const ch of this.chapters) {
       const r = ch.getBoundingClientRect();
       if (r.top <= line && r.bottom > line) {
         active = ch;
-        p = clamp01((line - r.top) / Math.max(1, r.height * 0.75));
+        p = clamp01((line - r.top) / Math.max(1, r.height * (phone ? 0.5 : 0.75)));
       }
       ch.classList.toggle("active", ch === active);
     }
+    if (!active && phone) { // between two chapters: the one just read, complete (or the first, before them all)
+      const read = this.chapters.filter((ch) => ch.getBoundingClientRect().top <= line).pop();
+      if (read) { active = read; p = 1; } else active = this.chapters[0];
+    }
     if (!active) return;
+    if (phone && active === this.chapters[0]) p = Math.max(p, 0.05); // the written sentence is there from the start
+    if (phone) this.stage.style.setProperty("--story-p", ((this.chapters.indexOf(active) + p) / this.chapters.length).toFixed(3));
     const scene = active.dataset.scene;
     if (scene !== this.scene) {
       this.scene = scene;
@@ -104,6 +115,8 @@ export class Story {
       this.stage.dataset.scene = scene;
       this.renderDom();
       if (scene === "emotions" && this.data && !this.emotions) this.onNeedEmotions?.();
+      // on phones the five readings are prepared one chapter early, so they are ready on arrival
+      if (phone && scene === "source" && this.data && !this.emotions) this.onNeedEmotions?.();
     }
     this.progress = p;
     this.kick();
@@ -648,7 +661,8 @@ export class Story {
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillText(L("in grigio: la lettura neutra · stessa scala per tutte", "in grey: the neutral reading · one scale for all"), x0, y1 + 22);
+    ctx.fillText(this.w < 440 ? L("in grigio: la lettura neutra", "in grey: the neutral reading")  // a phone-width stage
+      : L("in grigio: la lettura neutra · stessa scala per tutte", "in grey: the neutral reading · one scale for all"), x0, y1 + 22);
   }
 }
 

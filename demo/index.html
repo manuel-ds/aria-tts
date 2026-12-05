@@ -778,6 +778,42 @@
   .learn-more a { color: var(--ink-2); }
   .lab { margin-top: 90px; }
 
+  /* =====================================================================================
+     Phones (≤ 700 px). Everything in this block applies to small screens only: the desktop
+     page is untouched. svh = the screen height with the browser's bars showing (iOS, Android).
+     ===================================================================================== */
+  @media (max-width: 700px) {
+    /* the story: the stage stays on top, the text is read under it */
+    .stage-wrap { top: 10px; height: 50vh; height: 50svh; }
+    .stage-wrap::before, .stage-wrap::after { content: ""; position: absolute; left: -18px; right: -18px; pointer-events: none; } /* = the story's side margins */
+    .stage-wrap::before { bottom: 100%; height: 12px; background: var(--bg); }           /* nothing peeks above it */
+    .stage-wrap::after { top: 100%; height: 40px; background: linear-gradient(var(--bg), transparent); } /* the text fades under it */
+    .stage::before {  /* how far through the six chapters */
+      content: ""; position: absolute; left: 0; top: 0; z-index: 3; height: 3px;
+      width: calc(var(--story-p, 0) * 100%); background: rgb(var(--mood)); transition: width .3s ease, background 1.2s ease;
+    }
+    .read-l1, .read-l2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; flex-shrink: 0; } /* room for the sounds */
+    .read-l1 { font-size: 19px; }
+    .read-l3 { min-height: 0; }  /* when space is short, the sounds give way (they fade out at the bottom) */
+    .chapters { padding: 4vh 2px 24vh; }
+    .chapter { min-height: 0; justify-content: flex-start; padding: 0; margin-top: 16vh; }
+    .chapter:first-child { margin-top: 2vh; }
+    .chapter h3 { font-size: 36px; }
+    .ch-analogy { font-size: 20px !important; }
+
+    /* the lab: the example sentences become a row to swipe */
+    .examples {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 22px;
+      gap: 10px; margin: 11px -22px 6px; padding: 2px 22px 12px; scrollbar-width: none; overscroll-behavior-x: contain;
+    }
+    .examples::-webkit-scrollbar { display: none; }
+    .examples button { flex: 0 0 76%; scroll-snap-align: start; padding: 12px 14px; }
+    .examples button .ex-t { font-size: 17px; -webkit-line-clamp: 3; }
+  }
+  @media (max-width: 700px) and (max-height: 760px) {  /* short phones: two lines each */
+    .read-l1, .read-l2 { -webkit-line-clamp: 2; }
+  }
+
 </style>
 </head>
 <body>
@@ -1083,6 +1119,6 @@
 </main>
 
 <audio id="player" preload="auto"></audio>
-<script type="module" src="js/app.js?v=17"></script>
+<script type="module" src="js/app.js?v=18"></script>
 </body>
 </html>

@@ -3,9 +3,9 @@
 
 import { wavBlob } from "./aria.js?v=5";
 import { AriaClient } from "./aria_client.js?v=1";
-import { EmotionMesh, HeroWaveform } from "./visualizer.js?v=3";
+import { EmotionMesh, HeroWaveform } from "./visualizer.js?v=4";
 import { Wind, moodRGB } from "./wind.js?v=4";
-import { EMOTION_COLORS, Story } from "./story.js?v=10";
+import { EMOTION_COLORS, Story } from "./story.js?v=11";
 import { lang, num, onLang, setLang, t } from "./i18n.js?v=1";
 
 const $ = (id) => document.getElementById(id);
@@ -345,6 +345,10 @@ function setupEmotions() {
     onCommit: (vec) => { syncEmotionUI(vec, { source: "user" }); if (lastResult) speak(); },
   });
   emoMesh.names = meshNames();
+  if (window.matchMedia("(pointer: coarse)").matches) // on touch screens the hint speaks of taps
+    document.querySelectorAll(".mesh-hint [data-l]").forEach((s) => {
+      s.textContent = s.textContent.replace("doppio clic", "doppio tocco").replace("double-click", "double-tap");
+    });
 
   for (const p of EMO_PRESETS) {
     const b = document.createElement("button");
