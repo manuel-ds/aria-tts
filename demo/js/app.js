@@ -15,16 +15,16 @@ const $ = (id) => document.getElementById(id);
 const EXAMPLES = [
   { label: ["Presentazione", "Introduction"], vec: [0, 0, 0, 0], text: "Ciao, piacere di conoscerti! Sono Aria, una voce italiana nata da zero." },
   { label: ["Stessa frase, ogni emozione", "Same sentence, any emotion"], vec: null, text: "Non posso credere che sia successo davvero." },
-  { label: ["Numeri e data", "Numbers and a date"], vec: [0, 0, 0, 0], text: "Il 15/03/2026 alle 18:30 ho speso 34,50 € al mercato." },
-  { label: ["Domanda", "A question"], vec: [0, 0, 0, 0], text: "Scusa, mi passi il sale? Ti va di prendere un caffè dopo il lavoro?" },
-  { label: ["Tristezza", "Sadness"], vec: [0, 0, 1, 0], text: "Ho aspettato tutta la sera, ma il telefono non ha squillato." },
+  { label: ["Numeri e data", "Numbers and a date"], vec: [0, 0, 0, 0], text: "Il 12/07/2026 alle 9:15 ho pagato 26,50 € per due biglietti." },
+  { label: ["Domanda", "A question"], vec: [0, 0, 0, 0], text: "Scusa, mi passi il sale? Ti va un caffè, dopo?" },
+  { label: ["Tristezza", "Sadness"], vec: [0, 0, 1, 0], text: "Mi manca tanto, e la casa adesso è così vuota." },
   { label: ["Rabbia", "Anger"], vec: [0, 1, 0, 0], text: "Sono due ore che aspetto, è inaccettabile!" },
   { label: ["Paura", "Fear"], vec: [0, 0, 0, 1], text: "C'è qualcuno dietro la porta, l'ho sentito respirare." },
-  { label: ["Gioia", "Joy"], vec: [1, 0, 0, 0], text: "Che sorpresa meravigliosa, non me l'aspettavo proprio!" },
+  { label: ["Gioia", "Joy"], vec: [1, 0, 0, 0], text: "Che bello vederti, mi sei mancata tanto!" },
   { label: ["Nostalgia (miscela)", "Nostalgia (a mix)"], vec: [0.35, 0, 0.72, 0], text: "Le foto di quell'estate mi tornano sempre in mente quando tramonta il sole." },
-  { label: ["Urgenza (miscela)", "Urgency (a mix)"], vec: [0, 0.55, 0, 0.75], text: "Chiudi la porta a chiave, presto! Non c'è tempo da perdere!" },
-  { label: ["Racconto breve", "A short story"], vec: [0, 0, 0.30, 0.45], text: "Pioveva senza sosta da almeno tre ore quando ho sentito un rumore strano provenire dalle scale di legno. Mi sono fermata vicino alla finestra, ma fuori la strada era completamente vuota." },
-  { label: ["Doppie e suoni", "Double consonants"], vec: [0, 0, 0, 0], text: "Il gatto dorme tranquillo sul divano, mentre fuori soffia una brezza leggera tra gli alberi." },
+  { label: ["Urgenza (miscela)", "Urgency (a mix)"], vec: [0, 0.55, 0, 0.75], text: "Svelto, chiudi tutto! Non c'è tempo da perdere!" },
+  { label: ["Racconto breve", "A short story"], vec: [0, 0, 0.35, 0], text: "La neve cadeva piano sulla città addormentata. Nelle case le luci si spegnevano una dopo l'altra, e solo il campanile batteva le ore." },
+  { label: ["Doppie e suoni", "Double consonants"], vec: [0, 0, 0, 0], text: "Fammi un cappuccino caldo, e mettici tanta schiuma, per favore." },
 ];
 
 const EMO_PRESETS = [
