@@ -778,6 +778,53 @@
   .learn-more a { color: var(--ink-2); }
   .lab { margin-top: 90px; }
 
+  /* hero: shortcuts above the scroll cue */
+  .hero-foot { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .hero-foot .scroll-cue { position: static; transform: none; }
+  .hero { padding-bottom: 132px; }  /* room for the footer: shortcuts + cue */
+  .hero-jumps { display: flex; gap: 10px; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+  .hero-jumps a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  .hero-jumps a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* "details": the same step, in the words of the trade (quiet, mono, for whoever wants it) */
+  .spec { margin-top: 18px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+  .spec summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 2px 0; }
+  .spec summary::-webkit-details-marker { display: none; }
+  .spec summary::before { content: "▸"; font-size: 13px; line-height: 1; color: var(--ink-3); transition: transform .2s ease; display: inline-block; }
+  .spec[open] summary::before { transform: rotate(90deg); }
+  .spec summary:hover .spec-h, .spec summary:hover::before { color: var(--accent); }
+  .spec-h { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .spec-peek { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--ink-3); }
+  .spec[open] .spec-peek { display: none; }
+  .spec dl { margin: 10px 0 0; display: grid; gap: 5px; }
+  .spec dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+  .spec dt { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; line-height: 1.6; color: var(--ink-3); }
+  .spec dd { margin: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
+  .chapter .spec { align-self: stretch; margin-bottom: 10px; }
+  .learn-card .spec { margin-top: 14px; }
+  .learn-card .spec dl > div { grid-template-columns: 78px minmax(0, 1fr); }
+
+  /* the leaderboard */
+  .bench { margin: 44px auto 0; max-width: 900px; text-align: left; padding: 24px 24px 18px; }
+  .bench h3 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(28px, 3.2vw, 36px); line-height: 1.1; margin: 0 0 6px; }
+  .bench-sub { margin: 0 0 16px; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+  .bench-scroll { overflow-x: auto; margin: 0 -6px; padding: 0 6px; }
+  .bench table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 560px; }
+  .bench th { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); text-align: right; padding: 0 10px 8px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+  .bench th:nth-child(-n+2), .bench td:nth-child(-n+2) { text-align: left; }
+  .bench th:first-child, .bench td:first-child { padding-left: 10px; padding-right: 4px; width: 1.5em; color: var(--ink-3); }
+  .bench td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; white-space: nowrap; }
+  .bench td:nth-child(2) { color: var(--ink); white-space: normal; }
+  .bench td .sub { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+  .bench .wer { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: var(--ink); }
+  .bench tr.aria td:nth-child(2) { font-weight: 600; }
+  .bench tr.here td { background: var(--accent-soft); }
+  .bench tr.here td:first-child { border-radius: 6px 0 0 6px; box-shadow: inset 3px 0 0 var(--accent); }
+  .bench tr.here td:last-child { border-radius: 0 6px 6px 0; }
+  .bench tr.more td { border-bottom: 0; font-size: 12.5px; color: var(--ink-3); white-space: normal; text-align: left; }
+  .bench-note { margin: 14px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+  .bench-note a { color: var(--ink-2); }
+
   /* =====================================================================================
      Phones (≤ 700 px). Everything in this block applies to small screens only: the desktop
      page is untouched. svh = the screen height with the browser's bars showing (iOS, Android).
@@ -813,6 +860,14 @@
     .examples::-webkit-scrollbar { display: none; }
     .examples button { flex: 0 0 76%; scroll-snap-align: start; padding: 12px 14px; }
     .examples button .ex-t { font-size: 17px; -webkit-line-clamp: 3; }
+
+    /* details and leaderboard */
+    .spec dl > div, .learn-card .spec dl > div { grid-template-columns: 1fr; gap: 0; }
+    .bench { padding: 20px 14px 14px; }
+    .bench table { min-width: 0; font-size: 13px; }
+    .bench th, .bench td { padding-left: 6px; padding-right: 6px; }
+    .bench .c-lic { display: none; }
+    .bench td .sub { font-size: 11px; }
   }
   @media (max-width: 700px) and (max-height: 760px) {  /* short phones: two lines each */
     .read-l1, .read-l2 { -webkit-line-clamp: 2; }
@@ -854,7 +909,10 @@
     <div id="moods" class="moods" role="group" data-it-attr='{"aria-label": "Emozione"}' data-en-attr='{"aria-label": "Emotion"}'></div>
     <span id="status" class="status hero-status" role="status"><span class="pulse"></span> <span data-l="it">Caricamento di Aria (7 MB)…</span><span data-l="en">Loading Aria (7 MB)…</span></span>
   </div>
-  <a href="#studio" class="scroll-cue"><span data-l="it">Guarda come fa a parlare</span><span data-l="en">See how Aria speaks</span><span class="cue-arrow" aria-hidden="true">↓</span></a>
+  <div class="hero-foot">
+    <nav class="hero-jumps" data-it-attr='{"aria-label": "Scorciatoie"}' data-en-attr='{"aria-label": "Shortcuts"}'><a href="#lab"><span data-l="it">Prova una frase</span><span data-l="en">Try a sentence</span></a><span aria-hidden="true">·</span><a href="#bench"><span data-l="it">Open TTS Leaderboard</span><span data-l="en">Open TTS Leaderboard</span></a></nav>
+    <a href="#studio" class="scroll-cue"><span data-l="it">Guarda come fa a parlare</span><span data-l="en">See how Aria speaks</span><span class="cue-arrow" aria-hidden="true">↓</span></a>
+  </div>
 </section>
 
 <main id="studio">
@@ -880,94 +938,100 @@
         <article class="chapter" data-scene="read">
           <span class="ch-num">01</span>
           <h3><span data-l="it">Leggere</span><span data-l="en">Reading</span></h3>
-          <p class="ch-analogy" data-l="it">Come un attore che, prima di recitare, si segna il copione.</p>
-          <p class="ch-analogy" data-l="en">Like an actor marking up the script before going on stage.</p>
-          <p data-l="it">Prima di tutto Aria legge come farebbe una persona. I numeri diventano parole (<em>15 → quindici</em>), le sigle si sillabano, le parole straniere si dicono all’italiana.</p>
-          <p data-l="en">First of all Aria reads the way a person would. Numbers become words (<em>15 → quindici</em>), acronyms are spelled out, foreign words are said the Italian way.</p>
-          <p data-l="it">Poi trasforma le lettere in <strong>suoni</strong>, scritti con l’alfabeto fonetico (IPA): «c» davanti a «i» diventa <em>tʃ</em>, «gn» diventa <em>ɲ</em>. Decide dove cade l’<strong>accento</strong> (le caselle piene) e quali consonanti sono <strong>doppie</strong> (sottolineate).</p>
-          <p data-l="en">Then it turns the letters into <strong>sounds</strong>, written in the phonetic alphabet (IPA): «c» before «i» becomes <em>tʃ</em>, «gn» becomes <em>ɲ</em>. It decides where the <strong>stress</strong> falls (the filled boxes) and which consonants are <strong>double</strong> (underlined).</p>
-          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Qui non c’è nessuna rete neurale: solo regole di grammatica italiana scritte a mano. Se Aria sbaglia un accento, si corregge un dizionario, non si riaddestra niente.</p>
-          <p class="ch-fact" data-l="en"><span>Did you know?</span> There is no neural network here: only rules of Italian grammar, written by hand. If Aria gets a stress wrong, you fix a dictionary; nothing is retrained.</p>
-          <span class="badge zero"><span data-l="it">0 parametri · regole a mano</span><span data-l="en">0 parameters · hand-written rules</span></span>
+          <p class="ch-analogy" data-l="it">Come la trascrizione di un logopedista: si annota come si dice, non come si scrive.</p>
+          <p class="ch-analogy" data-l="en">Like a speech therapist’s transcript: you write down how it is said, not how it is spelled.</p>
+          <p data-l="it">Il front-end è tutto a regole. Prima normalizza il testo come farebbe chi legge ad alta voce: numeri, date e prezzi diventano parole (<em>15 → quindici</em>), le sigle si sillabano, le parole straniere si adattano alla fonologia italiana (<em>browser → bràuser</em>).</p>
+          <p data-l="en">The front-end is rule-based throughout. First it normalizes the text the way someone reading aloud would: numbers, dates and prices become words (<em>15 → quindici</em>), acronyms are spelled out, foreign words are fitted to Italian phonology (<em>browser → bràuser</em>).</p>
+          <p data-l="it">Poi converte i grafemi in <strong>fonemi</strong> IPA: «c» davanti a «i» diventa <em>tʃ</em>, «gn» diventa <em>ɲ</em>. Assegna l’<strong>accento</strong> lessicale (le caselle piene) e marca le consonanti <strong>geminate</strong> (sottolineate).</p>
+          <p data-l="en">Then it converts graphemes into IPA <strong>phonemes</strong>: «c» before «i» becomes <em>tʃ</em>, «gn» becomes <em>ɲ</em>. It assigns lexical <strong>stress</strong> (the filled boxes) and marks <strong>geminate</strong> consonants (underlined).</p>
+          <p class="ch-fact" data-l="it"><span>Nota</span> In questo passo non c’è nessuna rete neurale. Il comportamento è deterministico e ispezionabile: un accento sbagliato si corregge in un dizionario, senza riaddestrare niente.</p>
+          <p class="ch-fact" data-l="en"><span>Note</span> There is no neural network in this step. Its behaviour is deterministic and inspectable: a wrong stress is fixed in a dictionary, with no retraining.</p>
+          <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">regole · 30 fonemi · 0 parametri</span></summary><dl><div><dt>Testo</dt><dd>numeri, date, valute, sigle; parole straniere da un dizionario di adattamenti</dd></div><div><dt>Fonemi</dt><dd>30 fonemi IPA + 8 simboli per confini di parola e pause</dd></div><div><dt>Accento</dt><dd>regole + dizionario delle eccezioni + coniugazioni verbali</dd></div><div><dt>Parametri</dt><dd>0</dd></div></dl></details>
+          <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">rules · 30 phonemes · 0 parameters</span></summary><dl><div><dt>Text</dt><dd>numbers, dates, currencies, acronyms; foreign words from a dictionary of adaptations</dd></div><div><dt>Phonemes</dt><dd>30 IPA phonemes + 8 symbols for word boundaries and pauses</dd></div><div><dt>Stress</dt><dd>rules + an exceptions dictionary + verb conjugations</dd></div><div><dt>Parameters</dt><dd>0</dd></div></dl></details>
         </article>
         <article class="chapter" data-scene="time">
           <span class="ch-num">02</span>
           <h3><span data-l="it">Il tempo</span><span data-l="en">Timing</span></h3>
-          <p class="ch-analogy" data-l="it">Come un direttore d’orchestra che decide quanto tenere ogni nota.</p>
-          <p class="ch-analogy" data-l="en">Like a conductor deciding how long to hold each note.</p>
-          <p data-l="it">Da qui in poi lavora la rete neurale. Quattro blocchi <strong>Transformer</strong> leggono tutta la frase insieme, ogni suono «guarda» tutti gli altri, e decidono <strong>quanto dura</strong> ognuno, a fette di 10 millesimi di secondo.</p>
-          <p data-l="en">From here on the neural network is at work. Four <strong>Transformer</strong> blocks read the whole sentence at once, every sound «looks at» all the others, and they decide <strong>how long</strong> each one lasts, in slices of 10 thousandths of a second.</p>
-          <p data-l="it">Ogni barra è un suono, larga quanto dura. Le barre piene sono le vocali accentate: in italiano durano di più. Gli spazi sono le pause, dove si prende fiato. Se il testo è lungo, qui vedi la prima frase.</p>
-          <p data-l="en">Each bar is a sound, as wide as it lasts. The dark bars are stressed vowels: in Italian they last longer. The gaps are pauses, where one takes a breath. For a long text you see its first sentence.</p>
-          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Una frase di 4 secondi sono 400 fette. Aria le calcola tutte in parallelo, non una dopo l’altra: per questo è così veloce.</p>
-          <p class="ch-fact" data-l="en"><span>Did you know?</span> A 4-second sentence is 400 slices. Aria computes them all in parallel, not one after the other: that is why it is so fast.</p>
-          <span class="badge"><span data-l="it">2,1M parametri · text.onnx</span><span data-l="en">2.1M parameters · text.onnx</span></span>
+          <p class="ch-analogy" data-l="it">Come al montaggio di un film: prima si decide quanto dura ogni inquadratura.</p>
+          <p class="ch-analogy" data-l="en">Like editing a film: first you decide how long each shot lasts.</p>
+          <p data-l="it">Da qui lavora la rete. Un encoder di quattro blocchi <strong>Transformer</strong> legge tutta la sequenza di fonemi insieme: con la self-attention ogni fonema vede l’intero contesto. Un predittore stima la <strong>durata</strong> di ognuno, in frame da 10 ms.</p>
+          <p data-l="en">From here on the network is at work. An encoder of four <strong>Transformer</strong> blocks reads the whole phoneme sequence at once: with self-attention every phoneme sees the entire context. A predictor estimates the <strong>duration</strong> of each one, in 10 ms frames.</p>
+          <p data-l="it">Ogni barra è un fonema, larga quanto dura. Le barre piene sono le vocali toniche, che in italiano si allungano; gli spazi sono le pause. Su un testo lungo, qui vedi la prima frase.</p>
+          <p data-l="en">Each bar is a phoneme, as wide as it lasts. The filled bars are stressed vowels, which lengthen in Italian; the gaps are pauses. For a long text you see its first sentence.</p>
+          <p class="ch-fact" data-l="it"><span>Nota</span> Il modello non è autoregressivo. Una frase di 4 secondi sono 400 frame, calcolati tutti in parallelo e non uno dopo l’altro: per questo la sintesi è così veloce anche su CPU.</p>
+          <p class="ch-fact" data-l="en"><span>Note</span> The model is not autoregressive. A 4-second sentence is 400 frames, computed all in parallel rather than one after the other: that is why synthesis is so fast even on a CPU.</p>
+          <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">4 blocchi · d 192 · 2,07M</span></summary><dl><div><dt>Encoder</dt><dd>4 blocchi Transformer, d = 192, 2 teste, FFN 384 con conv k = 3</dd></div><div><dt>Durate</dt><dd>per fonema, in frame da 10 ms; target dall’allineamento forzato</dd></div><div><dt>Parametri</dt><dd>2,07M (encoder + durate)</dd></div><div><dt>File</dt><dd>text.onnx, int8</dd></div></dl></details>
+          <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">4 blocks · d 192 · 2.07M</span></summary><dl><div><dt>Encoder</dt><dd>4 Transformer blocks, d = 192, 2 heads, FFN 384 with conv k = 3</dd></div><div><dt>Durations</dt><dd>per phoneme, in 10 ms frames; targets from forced alignment</dd></div><div><dt>Parameters</dt><dd>2.07M (encoder + durations)</dd></div><div><dt>File</dt><dd>text.onnx, int8</dd></div></dl></details>
         </article>
         <article class="chapter" data-scene="melody">
           <span class="ch-num">03</span>
           <h3><span data-l="it">La melodia</span><span data-l="en">The melody</span></h3>
-          <p class="ch-analogy" data-l="it">È lo spartito della voce: senza, Aria parlerebbe su una nota sola, come un robot.</p>
-          <p class="ch-analogy" data-l="en">It is the voice’s score: without it, Aria would speak on a single note, like a robot.</p>
-          <p data-l="it">Per ogni fetta di 10 ms Aria decide quanto è <strong>acuta</strong> la voce, cioè quante volte al secondo vibrano le corde vocali (i <strong>Hz</strong>), e se vibrano o no.</p>
-          <p data-l="en">For every 10 ms slice Aria decides how <strong>high</strong> the voice is, that is how many times a second the vocal folds vibrate (the <strong>Hz</strong>), and whether they vibrate at all.</p>
-          <p data-l="it">Dove la linea si interrompe, le corde sono ferme: sono le consonanti soffiate come <em>s, f, t</em>. Le domande salgono alla fine, gli accenti spingono la voce in alto.</p>
-          <p data-l="en">Where the line breaks, the folds are at rest: those are hissing consonants like <em>s, f, t</em>. Questions rise at the end, stresses push the voice up.</p>
+          <p class="ch-analogy" data-l="it">È quello che separa «vieni.» da «vieni?»: stesse parole, un’altra curva.</p>
+          <p class="ch-analogy" data-l="en">It is what separates «vieni.» from «vieni?»: the same words, another curve.</p>
+          <p data-l="it">Un primo decoder trasforma la sequenza, ora espansa a frame, in tre curve: la <strong>F0</strong>, cioè quante volte al secondo vibrano le corde vocali (in <strong>Hz</strong>), il flag <strong>sonoro/sordo</strong> e l’energia.</p>
+          <p data-l="en">A first decoder turns the sequence, now expanded to frames, into three curves: <strong>F0</strong>, that is how many times a second the vocal folds vibrate (in <strong>Hz</strong>), the <strong>voiced/unvoiced</strong> flag and the energy.</p>
+          <p data-l="it">Dove la linea si interrompe le corde sono ferme: sono le consonanti sorde come <em>s, f, t</em>. Le domande salgono in chiusura, gli accenti alzano la F0 localmente.</p>
+          <p data-l="en">Where the line breaks the folds are at rest: those are voiceless consonants like <em>s, f, t</em>. Questions rise at the end, stresses raise F0 locally.</p>
           <div class="ch-actions">
             <button id="alt-melody" class="mini-btn" type="button" disabled><span data-l="it">↻ Inventa un’altra melodia</span><span data-l="en">↻ Invent another melody</span></button>
             <button id="std-melody" class="mini-btn" type="button" style="display:none"><span data-l="it">Torna alla melodia predetta</span><span data-l="en">Back to the predicted melody</span></button>
           </div>
-          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> «Inventa un’altra melodia» usa una piccola rete a parte che disegna intonazioni sempre diverse per la stessa frase, come un lettore che non legge mai due volte uguale.</p>
-          <p class="ch-fact" data-l="en"><span>Did you know?</span> «Invent another melody» uses a small separate network that draws ever different intonations for the same sentence, like a reader who never reads it twice the same way.</p>
-          <span class="badge"><span data-l="it">1,0M parametri · prosody.onnx</span><span data-l="en">1.0M parameters · prosody.onnx</span></span>
+          <p class="ch-fact" data-l="it"><span>Nota</span> «Inventa un’altra melodia» usa una piccola rete a parte, addestrata con flow matching. Invece di restituire l’intonazione media, campiona da quelle plausibili: ogni clic ne disegna una diversa per la stessa frase.</p>
+          <p class="ch-fact" data-l="en"><span>Note</span> «Invent another melody» uses a small separate network, trained with flow matching. Instead of returning the average intonation, it samples from the plausible ones: every click draws a different one for the same sentence.</p>
+          <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">2 blocchi · 0,99M · prosody.onnx</span></summary><dl><div><dt>Decoder A</dt><dd>2 blocchi, d = 192 → F0, sonoro/sordo, energia per frame</dd></div><div><dt>Parametri</dt><dd>0,99M</dd></div><div><dt>Variante</dt><dd>rete a flow matching, 0,55M parametri, painter.onnx</dd></div><div><dt>File</dt><dd>prosody.onnx, int8</dd></div></dl></details>
+          <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">2 blocks · 0.99M · prosody.onnx</span></summary><dl><div><dt>Decoder A</dt><dd>2 blocks, d = 192 → F0, voicing, energy per frame</dd></div><div><dt>Parameters</dt><dd>0.99M</dd></div><div><dt>Variant</dt><dd>flow-matching network, 0.55M parameters, painter.onnx</dd></div><div><dt>File</dt><dd>prosody.onnx, int8</dd></div></dl></details>
         </article>
         <article class="chapter" data-scene="mouth">
           <span class="ch-num">04</span>
           <h3><span data-l="it">La forma della bocca</span><span data-l="en">The shape of the mouth</span></h3>
-          <p class="ch-analogy" data-l="it">Le corde vocali fanno sempre lo stesso ronzio. È la bocca, come la cassa di una chitarra, a trasformarlo in «a» o in «i».</p>
-          <p class="ch-analogy" data-l="en">The vocal folds always make the same buzz. It is the mouth, like the body of a guitar, that turns it into «a» or «i».</p>
-          <p data-l="it">Per ogni fetta di tempo, 60 numeri descrivono il <strong>filtro della bocca</strong>: quali frequenze risuonano (le colline della curva) e quali vengono smorzate.</p>
-          <p data-l="en">For every slice of time, 60 numbers describe the <strong>filter of the mouth</strong>: which frequencies resonate (the hills of the curve) and which are damped.</p>
-          <p data-l="it">Scorri e la curva cambia suono dopo suono. Sotto, l’<strong>impronta</strong> di ogni vocale della tua frase: confronta la «a», con la bocca aperta, e la «i», con la lingua in avanti.</p>
-          <p data-l="en">Scroll and the curve changes sound after sound. Below, the <strong>fingerprint</strong> of each vowel of your sentence: compare «a», with the mouth open, and «i», with the tongue forward.</p>
-          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Le colline si chiamano <em>formanti</em>. Bastano le prime due per distinguere le vocali: è così che le riconosci anche quando qualcuno sussurra.</p>
-          <p class="ch-fact" data-l="en"><span>Did you know?</span> The hills are called <em>formants</em>. The first two are enough to tell the vowels apart: that is how you recognize them even when someone whispers.</p>
-          <span class="badge"><span data-l="it">2,5M parametri · envelopes.onnx</span><span data-l="en">2.5M parameters · envelopes.onnx</span></span>
+          <p class="ch-analogy" data-l="it">Come un equalizzatore che si risintonizza cento volte al secondo.</p>
+          <p class="ch-analogy" data-l="en">Like an equalizer retuned a hundred times a second.</p>
+          <p data-l="it">Il secondo decoder, il blocco più grande, predice per ogni frame l’<strong>inviluppo spettrale</strong>: 60 coefficienti cepstrali che dicono quali frequenze risuonano nel tratto vocale (i picchi della curva) e quali vengono smorzate.</p>
+          <p data-l="en">The second decoder, the largest block, predicts the <strong>spectral envelope</strong> for every frame: 60 cepstral coefficients saying which frequencies resonate in the vocal tract (the peaks of the curve) and which are damped.</p>
+          <p data-l="it">Scorrendo, la curva cambia fonema dopo fonema. Sotto, l’<strong>impronta</strong> di ogni vocale della frase: confronta la «a», con la bocca aperta, e la «i», con la lingua in avanti.</p>
+          <p data-l="en">As you scroll, the curve changes phoneme after phoneme. Below, the <strong>fingerprint</strong> of each vowel in the sentence: compare «a», with the mouth open, and «i», with the tongue forward.</p>
+          <p class="ch-fact" data-l="it"><span>Nota</span> I picchi sono le <em>formanti</em>. Le prime due bastano a separare le vocali: è per questo che le riconosci anche in un sussurro, quando la F0 non c’è.</p>
+          <p class="ch-fact" data-l="en"><span>Note</span> The peaks are the <em>formants</em>. The first two are enough to separate the vowels: that is why you recognize them even in a whisper, when there is no F0.</p>
+          <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">5 blocchi · 2,50M · 60 + 60 cepstrali</span></summary><dl><div><dt>Decoder B</dt><dd>5 blocchi, d = 192</dd></div><div><dt>Uscita</dt><dd>per frame: 60 coeff. cepstrali per le armoniche, 60 per il rumore, 16 per la forma dell’impulso glottale</dd></div><div><dt>Parametri</dt><dd>2,50M</dd></div><div><dt>File</dt><dd>envelopes.onnx, int8</dd></div></dl></details>
+          <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">5 blocks · 2.50M · 60 + 60 cepstral</span></summary><dl><div><dt>Decoder B</dt><dd>5 blocks, d = 192</dd></div><div><dt>Output</dt><dd>per frame: 60 cepstral coefficients for the harmonics, 60 for the noise, 16 for the shape of the glottal pulse</dd></div><div><dt>Parameters</dt><dd>2.50M</dd></div><div><dt>File</dt><dd>envelopes.onnx, int8</dd></div></dl></details>
         </article>
         <article class="chapter" data-scene="source">
           <span class="ch-num">05</span>
           <h3><span data-l="it">Corde vocali e respiro</span><span data-l="en">Vocal folds and breath</span></h3>
-          <p class="ch-analogy" data-l="it">Come un organo: le canne vibrano, il mantice soffia.</p>
-          <p class="ch-analogy" data-l="en">Like an organ: the pipes vibrate, the bellows blow.</p>
-          <p data-l="it">Qui non c’è nessuna rete neurale, solo una formula fissa. Un <strong>pettine di armoniche</strong> (la nota della melodia e tutti i suoi multipli) imita le corde vocali. Un <strong>rumore filtrato</strong> imita il respiro e le consonanti soffiate. Entrambi passano dal filtro della bocca.</p>
-          <p data-l="en">No neural network here, just a fixed formula. A <strong>comb of harmonics</strong> (the note of the melody and all its multiples) imitates the vocal folds. <strong>Filtered noise</strong> imitates the breath and the hissing consonants. Both go through the filter of the mouth.</p>
-          <p data-l="it">Premi ▶ e guarda gli oscilloscopi: un’onda regolare più un’onda caotica fanno la voce, 24 000 numeri al secondo.</p>
-          <p data-l="en">Press ▶ and watch the oscilloscopes: a regular wave plus a chaotic wave make the voice, 24,000 numbers a second.</p>
+          <p class="ch-analogy" data-l="it">Il modello sorgente-filtro della fonetica acustica, preso alla lettera.</p>
+          <p class="ch-analogy" data-l="en">The source-filter model of acoustic phonetics, taken literally.</p>
+          <p data-l="it">Al posto del vocoder neurale c’è un sintetizzatore <strong>DDSP</strong> senza parametri. Un <strong>pettine di armoniche</strong> (la F0 e tutti i suoi multipli) fa da sorgente glottale; un <strong>rumore filtrato</strong> fa da respiro e da consonanti fricative. Entrambi passano per l’inviluppo del passo precedente.</p>
+          <p data-l="en">Instead of a neural vocoder there is a <strong>DDSP</strong> synthesizer with no parameters. A <strong>comb of harmonics</strong> (F0 and all its multiples) is the glottal source; <strong>filtered noise</strong> is the breath and the fricatives. Both go through the envelope from the previous step.</p>
+          <p data-l="it">Premi ▶ e guarda gli oscilloscopi: un’onda periodica più un rumore fanno la voce, 24.000 campioni al secondo.</p>
+          <p data-l="en">Press ▶ and watch the oscilloscopes: a periodic wave plus noise make the voice, 24,000 samples a second.</p>
           <div class="ch-actions">
-            <button id="hear-comb" class="mini-btn" type="button" disabled><span data-l="it">▶ Solo corde vocali</span><span data-l="en">▶ Folds only</span></button>
-            <button id="hear-noise" class="mini-btn" type="button" disabled><span data-l="it">▶ Solo respiro</span><span data-l="en">▶ Breath only</span></button>
+            <button id="hear-comb" class="mini-btn" type="button" disabled><span data-l="it">▶ Solo armoniche</span><span data-l="en">▶ Harmonics only</span></button>
+            <button id="hear-noise" class="mini-btn" type="button" disabled><span data-l="it">▶ Solo rumore</span><span data-l="en">▶ Noise only</span></button>
             <button id="hear-full" class="mini-btn" type="button" disabled><span data-l="it">▶ Insieme</span><span data-l="en">▶ Together</span></button>
           </div>
-          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Quasi tutte le voci sintetiche moderne usano qui un’altra rete neurale, il <em>vocoder</em>. Aria usa la fisica: per questo è così piccola. Il prezzo? Accanto a una voce vera resta un leggero fruscio.</p>
-          <p class="ch-fact" data-l="en"><span>Did you know?</span> Almost every modern synthetic voice uses another neural network here, the <em>vocoder</em>. Aria uses physics: that is why it is so small. The price? Next to a real voice, a slight hiss remains.</p>
-          <span class="badge zero"><span data-l="it">0 parametri · matematica pura</span><span data-l="en">0 parameters · pure math</span></span>
+          <p class="ch-fact" data-l="it"><span>Nota</span> Quasi tutti i TTS moderni usano qui un vocoder neurale, che da solo di solito pesa più di tutta Aria. Usare la fisica è il motivo principale per cui il modello sta in 7 MB. Il costo: accanto a una voce registrata resta un leggero fruscio.</p>
+          <p class="ch-fact" data-l="en"><span>Note</span> Almost every modern TTS uses a neural vocoder here, which on its own usually weighs more than all of Aria. Using physics is the main reason the model fits in 7 MB. The cost: next to a recorded voice, a slight hiss remains.</p>
+          <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">DDSP · 24 kHz · 0 parametri</span></summary><dl><div><dt>Sorgente</dt><dd>pettine di armoniche della F0, fase minima + forma dell’impulso glottale</dd></div><div><dt>Rumore</dt><dd>rumore bianco filtrato in frequenza, finestra da 32 ms; un filo di aspirazione anche nei frame sonori</dd></div><div><dt>Uscita</dt><dd>24 kHz, 240 campioni per frame</dd></div><div><dt>Parametri</dt><dd>0</dd></div></dl></details>
+          <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">DDSP · 24 kHz · 0 parameters</span></summary><dl><div><dt>Source</dt><dd>comb of F0 harmonics, minimum phase + glottal pulse shape</dd></div><div><dt>Noise</dt><dd>white noise filtered in frequency, 32 ms window; a trickle of aspiration in voiced frames too</dd></div><div><dt>Output</dt><dd>24 kHz, 240 samples per frame</dd></div><div><dt>Parameters</dt><dd>0</dd></div></dl></details>
         </article>
         <article class="chapter" data-scene="emotions">
           <span class="ch-num">06</span>
-          <h3><span data-l="it">Una frase, cinque anime</span><span data-l="en">One sentence, five souls</span></h3>
-          <p class="ch-analogy" data-l="it">Lo stesso copione dato a cinque attrici diverse.</p>
-          <p class="ch-analogy" data-l="en">The same script given to five different actresses.</p>
-          <p data-l="it">Le emozioni non sono un effetto aggiunto alla fine: entrano in <strong>ogni strato</strong> della rete. Con una tecnica che si chiama <strong>FiLM</strong>, quattro manopole (gioia, rabbia, tristezza, paura) spostano e allargano i calcoli interni.</p>
-          <p data-l="en">Emotions are not an effect added at the end: they enter <strong>every layer</strong> of the network. With a technique called <strong>FiLM</strong>, four knobs (joy, anger, sadness, fear) shift and stretch the computations inside.</p>
-          <p data-l="it">Ecco la tua frase detta in cinque modi, una riga per emozione, con la lettura neutra in grigio dietro: la rabbia sale, la tristezza scende e rallenta. Premi un’emozione per ascoltarla.</p>
-          <p data-l="en">Here is your sentence said in five ways, one row per emotion, with the neutral reading in grey behind: anger goes up, sadness goes down and slows down. Press an emotion to hear it.</p>
+          <h3><span data-l="it">Una frase, cinque letture</span><span data-l="en">One sentence, five readings</span></h3>
+          <p class="ch-analogy" data-l="it">Stesso testo, stessa voce: cambia solo un vettore di quattro numeri.</p>
+          <p class="ch-analogy" data-l="en">Same text, same voice: only a four-number vector changes.</p>
+          <p data-l="it">Le emozioni non sono un effetto in coda: condizionano la rete dalle durate all’inviluppo, con <strong>FiLM</strong>. Un vettore di quattro numeri (gioia, rabbia, tristezza, paura) diventa una scala e uno shift per ogni canale dei blocchi interni. A vettore nullo la rete è esattamente quella neutra.</p>
+          <p data-l="en">Emotions are not an effect added at the end: they condition the network from the durations to the envelope, through <strong>FiLM</strong>. A four-number vector (joy, anger, sadness, fear) becomes a scale and a shift for every channel of the inner blocks. With a zero vector the network is exactly the neutral one.</p>
+          <p data-l="it">Ecco la frase in cinque varianti, una riga per emozione, con la lettura neutra in grigio: la rabbia alza la F0, la tristezza la abbassa e rallenta. Premi un’emozione per ascoltarla.</p>
+          <p data-l="en">Here is the sentence in five variants, one row per emotion, with the neutral reading in grey: anger raises F0, sadness lowers it and slows down. Press an emotion to hear it.</p>
           <div id="emo-plays" class="ch-actions"></div>
-          <p data-l="it">Chi gira le manopole quando scrivi tu? Un <strong>lettore di parole</strong> grande appena 80 KB. Guarda ogni frase, parola per parola e anche a pezzi di parola («inaccettabil…», «…issima»), e sceglie l’emozione. Ha imparato da migliaia di frasi etichettate e da altre 2.171 scritte ed etichettate da un modello linguistico molto più grande, Qwen3-8B, che gli ha fatto da insegnante. Su 60 frasi nuove, scritte apposta per metterlo alla prova, ne azzecca 55.</p>
-          <p data-l="it">Anche la rete ha una sua piccola «testa» che indovina l’emozione, ma impara solo dalle frasi con un audio emotivo, poco più di mille. Il lettore di parole impara dal solo testo, quindi da molte più frasi: per questo, sulle frasi di tutti i giorni, sceglie meglio.</p>
-          <p data-l="en">Who turns the knobs when you type? A <strong>word reader</strong> of just 80 KB. It looks at each sentence, word by word and also in pieces of words («inaccettabil…», «…issima»), and picks the emotion. It learned from thousands of labelled sentences, plus 2,171 more written and labelled by a much bigger language model, Qwen3-8B, acting as its teacher. On 60 new sentences, written to test it, it gets 55 right.</p>
-          <p data-l="en">The network also has its own small «head» that guesses the emotion, but it can only learn from sentences with emotional audio, a little over a thousand. The word reader learns from text alone, so from many more sentences: that is why it chooses better on everyday sentences.</p>
-          <p class="ch-fact" data-l="it"><span>Lo sapevi?</span> Le manopole si possono anche mescolare: un po’ di tristezza con un po’ di gioia fa la nostalgia. Provalo nel cerchio del Laboratorio, qui sotto.</p>
-          <p class="ch-fact" data-l="en"><span>Did you know?</span> The knobs can also be mixed: a little sadness with a little joy makes nostalgia. Try it in the circle of the Lab, below.</p>
-          <span class="badge"><span data-l="it">FiLM · 4 emozioni da mescolare</span><span data-l="en">FiLM · 4 emotions to mix</span></span>
+          <p data-l="it">Quando scrivi tu, il vettore lo sceglie un <strong>classificatore di testo</strong> da 80 KB: una regressione logistica su parole e pezzi di parola («inaccettabil…», «…issima») passati per hashing, quindi funziona anche su parole mai viste. Ha imparato da 5.466 frasi etichettate e da altre 2.171 scritte ed etichettate da Qwen3-8B, in distillazione. Su 60 frasi nuove, scritte per metterlo alla prova, ne azzecca 55.</p>
+          <p data-l="it">La rete ha anche una sua testa che stima l’emozione, ma impara solo dalle frasi con audio emotivo, poco più di mille. Il classificatore impara dal solo testo, quindi da molti più esempi: sulle frasi di tutti i giorni sceglie meglio.</p>
+          <p data-l="en">When you type, the vector is chosen by an 80 KB <strong>text classifier</strong>: a logistic regression over hashed words and pieces of words («inaccettabil…», «…issima»), so it also works on words it has never seen. It learned from 5,466 labelled sentences plus 2,171 written and labelled by Qwen3-8B, as distillation. On 60 new sentences, written to test it, it gets 55 right.</p>
+          <p data-l="en">The network also has its own head that estimates the emotion, but it can only learn from sentences with emotional audio, a little over a thousand. The classifier learns from text alone, so from many more examples: on everyday sentences it chooses better.</p>
+          <p class="ch-fact" data-l="it"><span>Nota</span> Il vettore non deve essere one-hot: un po’ di tristezza con un po’ di gioia fa la nostalgia. Provalo nel cerchio del Laboratorio, qui sotto.</p>
+          <p class="ch-fact" data-l="en"><span>Note</span> The vector need not be one-hot: a little sadness with a little joy makes nostalgia. Try it in the circle of the Lab, below.</p>
+          <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">FiLM · 4 assi · classificatore 80 KB</span></summary><dl><div><dt>Condizion.</dt><dd>FiLM: scala e shift per canale da [gioia, rabbia, tristezza, paura]; neutro esatto a vettore nullo</dd></div><div><dt>Classific.</dt><dd>regressione logistica su hashing di parole e sottoparole, 80 KB</dd></div><div><dt>Dati</dt><dd>5.466 frasi etichettate + 2.171 distillate da Qwen3-8B</dd></div><div><dt>Test</dt><dd>60 frasi nuove: 85% → 92% con la distillazione</dd></div></dl></details>
+          <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">FiLM · 4 axes · 80 KB classifier</span></summary><dl><div><dt>Conditioning</dt><dd>FiLM: per-channel scale and shift from [joy, anger, sadness, fear]; exactly neutral at a zero vector</dd></div><div><dt>Classifier</dt><dd>logistic regression over hashed words and subwords, 80 KB</dd></div><div><dt>Data</dt><dd>5,466 labelled sentences + 2,171 distilled from Qwen3-8B</dd></div><div><dt>Test</dt><dd>60 new sentences: 85% → 92% with distillation</dd></div></dl></details>
         </article>
       </div>
     </div>
@@ -978,32 +1042,40 @@
     <header class="story-head reveal">
       <p class="kicker"><span data-l="it">Dietro le quinte</span><span data-l="en">Behind the scenes</span></p>
       <h2><span data-l="it">Come ha imparato Aria</span><span data-l="en">How Aria learned</span></h2>
-      <p><span data-l="it">Aria è stata addestrata da zero, in circa cinque ore su una sola scheda grafica. Ecco da cosa ha imparato.</span><span data-l="en">Aria was trained from scratch, in about five hours on a single graphics card. This is what it learned from.</span></p>
+      <p><span data-l="it">Addestrata da zero su dati interamente sintetici: circa cinque ore di training su una sola RTX 4090.</span><span data-l="en">Trained from scratch on fully synthetic data: about five hours of training on a single RTX 4090.</span></p>
     </header>
     <div class="learn-grid">
       <article class="card learn-card reveal">
         <span class="ch-num">I</span>
         <h3><span data-l="it">La voce maestra</span><span data-l="en">The teacher voice</span></h3>
-        <p data-l="it">Aria non ha mai ascoltato una persona: ha imparato da una voce sintetica, la «voce 7», scelta alla cieca tra 32 candidate disegnate con Qwen3-TTS. Così non imita nessuno di reale.</p>
-        <p data-l="en">Aria never listened to a person: it learned from a synthetic voice, «voice 7», picked blind among 32 candidates designed with Qwen3-TTS. So it imitates no real person.</p>
+        <p data-l="it">Aria non ha mai ascoltato una persona: il dataset è interamente sintetico. Qwen3-TTS VoiceDesign ha generato 32 voci a partire da descrizioni testuali e la «voce 7» è stata scelta alla cieca. Così Aria non imita nessuno di reale.</p>
+        <p data-l="en">Aria never listened to a person: the dataset is entirely synthetic. Qwen3-TTS VoiceDesign generated 32 voices from text descriptions and «voice 7» was picked blind. So Aria imitates no real person.</p>
+        <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">Qwen3-TTS VoiceDesign · 1 voce su 32</span></summary><dl><div><dt>Teacher</dt><dd>Qwen3-TTS VoiceDesign</dd></div><div><dt>Scelta</dt><dd>voce 7 su 32, ascolto alla cieca</dd></div><div><dt>Calcolo</dt><dd>~6 h di generazione su una RTX 4090</dd></div></dl></details>
+        <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">Qwen3-TTS VoiceDesign · 1 voice of 32</span></summary><dl><div><dt>Teacher</dt><dd>Qwen3-TTS VoiceDesign</dd></div><div><dt>Choice</dt><dd>voice 7 of 32, blind listening</dd></div><div><dt>Compute</dt><dd>~6 h of generation on one RTX 4090</dd></div></dl></details>
       </article>
       <article class="card learn-card reveal">
         <span class="ch-num">II</span>
         <h3><span data-l="it">21 ore di frasi</span><span data-l="en">21 hours of sentences</span></h3>
-        <p data-l="it">17.248 frasi da Common Voice, da romanzi di pubblico dominio e con numeri, date e prezzi, più 1.200 brani lunghi per imparare la melodia delle frasi lunghe. Whisper ha riascoltato ogni frase: quelle lette male sono state rifatte.</p>
-        <p data-l="en">17,248 sentences from Common Voice, public-domain novels and templates full of numbers, dates and prices, plus 1,200 long passages to learn the melody of long sentences. Whisper listened to every one: misread ones were made again.</p>
+        <p data-l="it">17.248 clip, 20,9 ore: frasi da Common Voice, da romanzi di pubblico dominio e da template pieni di numeri, date e prezzi, più 1.200 brani lunghi per la prosodia delle frasi lunghe. Whisper ha riletto ogni clip; un wav2vec2 italiano ha allineato i fonemi, e le sue durate sono il target del passo 02.</p>
+        <p data-l="en">17,248 clips, 20.9 hours: sentences from Common Voice, public-domain novels and templates full of numbers, dates and prices, plus 1,200 long passages for the prosody of long sentences. Whisper checked every clip; an Italian wav2vec2 aligned the phonemes, and its durations are the targets of step 02.</p>
+        <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">17.248 clip · 20,9 h · wav2vec2</span></summary><dl><div><dt>Clip</dt><dd>17.248 tenute su 18.000 frasi lette, + 1.200 brani lunghi</dd></div><div><dt>Controllo</dt><dd>Whisper small: le frasi lette male sono state rifatte</dd></div><div><dt>Target</dt><dd>durate da wav2vec2 (allineamento forzato), F0 ed energia misurate</dd></div></dl></details>
+        <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">17,248 clips · 20.9 h · wav2vec2</span></summary><dl><div><dt>Clips</dt><dd>17,248 kept of 18,000 sentences read, + 1,200 long passages</dd></div><div><dt>Check</dt><dd>Whisper small: misread sentences were made again</dd></div><div><dt>Targets</dt><dd>durations from wav2vec2 (forced alignment), measured F0 and energy</dd></div></dl></details>
       </article>
       <article class="card learn-card reveal">
         <span class="ch-num">III</span>
         <h3><span data-l="it">Il falsario e l’esperto</span><span data-l="en">The forger and the expert</span></h3>
-        <p data-l="it">Dopo 50.000 passi Aria parla chiaro, ma con un suono metallico. Poi 30.000 passi di GAN: piccole reti «critiche» cercano di distinguere Aria dalla voce vera, e lei impara a ingannarle.</p>
-        <p data-l="en">After 50,000 steps Aria speaks clearly, but with a metallic sound. Then 30,000 GAN steps: small «critic» networks try to tell Aria from the real voice, and Aria learns to fool them.</p>
+        <p data-l="it">50.000 passi con una loss spettrale multi-risoluzione, più un BERT italiano come insegnante linguistico: l’encoder deve somigliargli un po’, poi il BERT si butta. Aria parla chiaro, ma metallica. Poi 30.000 passi di GAN: piccoli discriminatori cercano di distinguerla dalla voce vera, e lei impara a ingannarli.</p>
+        <p data-l="en">50,000 steps with a multi-resolution spectral loss, plus an Italian BERT as a linguistic teacher: the encoder must resemble it a little, then BERT is thrown away. Aria speaks clearly, but sounds metallic. Then 30,000 GAN steps: small discriminators try to tell it from the real voice, and it learns to fool them.</p>
+        <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">50k + 30k passi · AdamW · ~5 h</span></summary><dl><div><dt>Fase 1</dt><dd>50k passi, batch 16, AdamW lr 3·10⁻⁴, warmup + coseno</dd></div><div><dt>Loss</dt><dd>log-STFT L1 multi-risoluzione + spectral convergence; distillazione da BERT</dd></div><div><dt>GAN</dt><dd>30k passi, lr 10⁻⁴; critici di periodo (2, 3, 5, 7, 11) e di risoluzione</dd></div><div><dt>Calcolo</dt><dd>~5 h su una RTX 4090</dd></div></dl></details>
+        <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">50k + 30k steps · AdamW · ~5 h</span></summary><dl><div><dt>Phase 1</dt><dd>50k steps, batch 16, AdamW lr 3·10⁻⁴, warmup + cosine</dd></div><div><dt>Loss</dt><dd>multi-resolution log-STFT L1 + spectral convergence; distillation from BERT</dd></div><div><dt>GAN</dt><dd>30k steps, lr 10⁻⁴; period critics (2, 3, 5, 7, 11) and resolution critics</dd></div><div><dt>Compute</dt><dd>~5 h on one RTX 4090</dd></div></dl></details>
       </article>
       <article class="card learn-card reveal">
         <span class="ch-num">IV</span>
         <h3><span data-l="it">Le emozioni</span><span data-l="en">The emotions</span></h3>
-        <p data-l="it">Attrici virtuali hanno recitato frasi emotive, ChatterboxVC le ha trasformate nella voce 7 e un riconoscitore di emozioni ha tenuto le 1.100 più convincenti. Aria le ha imparate in una fase breve, senza toccare il lettore del testo.</p>
-        <p data-l="en">Virtual actresses performed emotional sentences, ChatterboxVC turned them into voice 7 and an emotion recognizer kept the 1,100 most convincing. Aria learned them in a short phase, without touching the text reader.</p>
+        <p data-l="it">Circa 2.500 frasi emotive recitate da «attrici» VoiceDesign; ChatterboxVC le ha convertite nel timbro della voce 7 ed emotion2vec+ ha tenuto le ~1.100 in cui l’emozione si sente davvero. Un fine-tuning breve, con l’encoder congelato, ha insegnato ad Aria a recitare senza cambiare come legge il testo.</p>
+        <p data-l="en">About 2,500 emotional sentences performed by VoiceDesign «actresses»; ChatterboxVC converted them to voice 7’s timbre and emotion2vec+ kept the ~1,100 where the emotion is really audible. A short fine-tuning, with the encoder frozen, taught Aria to act without changing how it reads the text.</p>
+        <details class="spec" data-l="it"><summary><span class="spec-h">Dettagli</span><span class="spec-peek">~1.100 clip · 6k + 8k passi</span></summary><dl><div><dt>Dati</dt><dd>~2.500 frasi → ChatterboxVC → emotion2vec+ → ~1.100 clip</dd></div><div><dt>Training</dt><dd>6k passi lr 2·10⁻⁴ con encoder congelato, poi 8k passi di GAN lr 10⁻⁴</dd></div></dl></details>
+        <details class="spec" data-l="en"><summary><span class="spec-h">Details</span><span class="spec-peek">~1,100 clips · 6k + 8k steps</span></summary><dl><div><dt>Data</dt><dd>~2,500 sentences → ChatterboxVC → emotion2vec+ → ~1,100 clips</dd></div><div><dt>Training</dt><dd>6k steps lr 2·10⁻⁴ with the encoder frozen, then 8k GAN steps lr 10⁻⁴</dd></div></dl></details>
       </article>
     </div>
     <p class="learn-more reveal"><a href="https://github.com/manuel-ds/aria-tts#how-aria-learned"><span data-l="it">Tutti i dettagli, con le curve di apprendimento, nel README del progetto →</span><span data-l="en">All the details, with the learning curves, in the project’s README →</span></a></p>
@@ -1116,6 +1188,26 @@
       <div class="stat reveal"><span id="stat-rtf" class="stat-num" data-count="6" data-decimals="0">6</span><span class="stat-unit">×</span><span class="stat-label"><span data-l="it">più veloce del tempo reale, qui, adesso</span><span data-l="en">faster than real time, here, now</span></span></div>
       <div class="stat reveal"><span class="stat-num" data-count="0" data-decimals="0">0</span><span class="stat-unit">server</span><span class="stat-label"><span data-l="it">quello che scrivi non lascia il tuo dispositivo</span><span data-l="en">what you type never leaves your device</span></span></div>
     </div>
+    <section id="bench" class="bench card reveal" aria-labelledby="bench-title">
+      <h3 id="bench-title"><span data-l="it">In classifica, accanto agli altri</span><span data-l="en">On the leaderboard, next to the others</span></h3>
+      <p class="bench-sub"><span data-l="it">Open TTS Leaderboard di Hugging Face, italiano. L’audio generato viene ritrascritto da Qwen3-ASR: WER = parole sbagliate, mancanti o in più. Più basso è meglio.</span><span data-l="en">Hugging Face’s Open TTS Leaderboard, Italian. The generated audio is transcribed back by Qwen3-ASR: WER = words wrong, missing or extra. Lower is better.</span></p>
+      <div class="bench-scroll"><table>
+        <thead><tr><th>#</th><th><span data-l="it">Modello</span><span data-l="en">Model</span></th><th><span data-l="it">Parametri</span><span data-l="en">Parameters</span></th><th>WER</th><th class="c-lic"><span data-l="it">Licenza</span><span data-l="en">License</span></th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Reverb-TTS<span class="sub">software-mansion · <span data-l="it">7 lingue</span><span data-l="en">7 languages</span></span></td><td>297M</td><td class="wer"><span data-l="it">1,12%</span><span data-l="en">1.12%</span></td><td class="c-lic">CC BY-NC 4.0</td></tr>
+          <tr><td>2</td><td>phonon-40m-it<span class="sub">gradium · <span data-l="it">solo italiano</span><span data-l="en">Italian only</span></span></td><td>50M</td><td class="wer"><span data-l="it">1,13%</span><span data-l="en">1.13%</span></td><td class="c-lic">CC BY-NC 4.0</td></tr>
+          <tr><td>3</td><td>Kokoro-82M<span class="sub">hexgrad · <span data-l="it">8 lingue</span><span data-l="en">8 languages</span></span></td><td>82M</td><td class="wer"><span data-l="it">1,57%</span><span data-l="en">1.57%</span></td><td class="c-lic">Apache 2.0</td></tr>
+          <tr><td>4</td><td>OmniVoice<span class="sub">k2-fsa · <span data-l="it">646 lingue</span><span data-l="en">646 languages</span></span></td><td>810M</td><td class="wer"><span data-l="it">1,67%</span><span data-l="en">1.67%</span></td><td class="c-lic">CC BY-NC</td></tr>
+          <tr><td>5</td><td>ZONOS3-Mini<span class="sub">Zyphra · <span data-l="it">22 lingue</span><span data-l="en">22 languages</span></span></td><td>800M</td><td class="wer"><span data-l="it">1,67%</span><span data-l="en">1.67%</span></td><td class="c-lic">Apache 2.0</td></tr>
+          <tr class="aria here"><td>6</td><td>Aria<span class="sub">manueldona/aria-tts · <span data-l="it">solo italiano</span><span data-l="en">Italian only</span></span></td><td><span data-l="it">6,1M</span><span data-l="en">6.1M</span></td><td class="wer"><span data-l="it">1,75%</span><span data-l="en">1.75%</span></td><td class="c-lic">MIT</td></tr>
+          <tr><td>7</td><td>Qwen3-TTS 1.7B CustomVoice<span class="sub">Qwen · <span data-l="it">la famiglia della voce maestra</span><span data-l="en">the teacher voice’s family</span></span></td><td><span data-l="it">1,92B</span><span data-l="en">1.92B</span></td><td class="wer"><span data-l="it">1,83%</span><span data-l="en">1.83%</span></td><td class="c-lic">Apache 2.0</td></tr>
+          <tr><td>8</td><td>supertonic-3<span class="sub">Supertone · <span data-l="it">31 lingue</span><span data-l="en">31 languages</span></span></td><td>100M</td><td class="wer"><span data-l="it">1,93%</span><span data-l="en">1.93%</span></td><td class="c-lic">OpenRAIL-M</td></tr>
+          <tr><td>9</td><td>scyllasband<span class="sub">spybyscript · <span data-l="it">6 lingue</span><span data-l="en">6 languages</span></span></td><td>160M</td><td class="wer"><span data-l="it">1,95%</span><span data-l="en">1.95%</span></td><td class="c-lic">Apache 2.0</td></tr>
+          <tr class="gap more"><td></td><td colspan="4"><span data-l="it">+ altri 13 modelli, da 2,50% a 7,52%: tra questi VoxCPM2, Chatterbox, Voxtral-4B-TTS</span><span data-l="en">+ 13 more models, from 2.50% to 7.52%: among them VoxCPM2, Chatterbox, Voxtral-4B-TTS</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="bench-note"><span data-l="it">WER medio su tre set di frasi (CV3-Eval, MiniMax, ZTTS2-Mini clean), dati del 10 dicembre 2026. Aria per set: 0,88% su MiniMax, 1,90% su ZTTS2-Mini, 2,47% su CV3-Eval. La classifica misura anche la velocità, ma non è confrontabile: quasi tutti i modelli girano su una GPU H200, Aria su CPU. <a href="https://huggingface.co/spaces/hf-audio/open_tts_leaderboard">Classifica completa →</a></span><span data-l="en">Average WER over three sentence sets (CV3-Eval, MiniMax, ZTTS2-Mini clean), data from 10 December 2026. Aria per set: 0.88% on MiniMax, 1.90% on ZTTS2-Mini, 2.47% on CV3-Eval. The leaderboard also measures speed, but it is not comparable: almost every model runs on an H200 GPU, Aria on a CPU. <a href="https://huggingface.co/spaces/hf-audio/open_tts_leaderboard">Full leaderboard →</a></span></p>
+    </section>
     <p class="finale-note reveal"><span data-l="it">Regole di lettura, rete neurale e sintetizzatore: scritti da zero, per l’italiano.</span><span data-l="en">Reading rules, neural network and synthesizer: written from scratch, for Italian.</span></p>
   </section>
 
