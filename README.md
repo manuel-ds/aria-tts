@@ -154,18 +154,18 @@ How it sounds in the end: on sentences it never trained on, Whisper misreads 1.1
 
 ## How it compares
 
-We ran Aria through the official pipeline of the [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard), on its three Italian test sets. A speech recognizer (Qwen3-ASR 1.7B) listens to every sentence and counts the words it hears wrong: the **WER**, word error rate. **RTFx** says how many seconds of speech come out per second of work.
+Aria is listed on the [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard?languages=it). The maintainers ran it themselves on the three Italian test sets. A speech recognizer (Qwen3-ASR 1.7B) listens to every sentence and counts the words it hears wrong: the **WER**, word error rate. **RTFx** says how many seconds of speech come out per second of work.
 
 | Italian test set | Sentences | WER | RTFx |
 |---|---|---|---|
-| MiniMax | 100 | 0.92% | 21.4 |
-| ZTTS2-Eval Mini, clean | 67 | 1.90% | 18.9 |
-| CV3-Eval, zero-shot | 500 | 2.45% | 23.9 |
-| **Average** | **667** | **1.76%** | **22.6** |
+| MiniMax | 100 | 0.88% | 20.1 |
+| ZTTS2-Eval Mini, clean | 67 | 1.90% | 19.6 |
+| CV3-Eval, zero-shot | 500 | 2.47% | 23.0 |
+| **Average** | **667** | **1.75%** | **20.9** |
 
-Aria read with `emotion="auto"`, its default, on one thread of the server's CPU, and refused no sentence. Read all neutral, the average is the same: 1.75%.
+Aria reads with `emotion="auto"`, its default, and refused no sentence. Our own run of the same pipeline came out within 0.04 points on every set.
 
-Today (4 December 2026) the leaderboard's Italian table lists 20 models. With 1.76% Aria would come 5th, between ZONOS3-Mini (1.67%) and Qwen3-TTS 1.7B (1.83%), a model about 280 times bigger. The smallest model in the table, Kokoro-82M, is 13 times bigger than Aria and scores 1.57%. Two caveats: these are our own runs, and Aria is not listed on the leaderboard yet; and most models there are timed on a large GPU, while Aria's speed is one CPU core.
+On 10 December 2026 Aria is 6th of the 22 models in the Italian table, just ahead of Qwen3-TTS 1.7B (1.83%), a model about 300 times bigger. It is also the smallest model there: on the leaderboard's chart of model size against WER it sits on the Pareto frontier, together with Reverb-TTS and phonon-40m-it, which are 49 and 8 times bigger. On the MiniMax set alone it comes 3rd of 23. One caveat: the speeds are not comparable, because most models are timed on an H200 GPU and Aria on the server's CPU.
 
 ## Use it
 
